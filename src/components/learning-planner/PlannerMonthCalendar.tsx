@@ -3,6 +3,12 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { toIsoDate } from '@/lib/calendar-events'
 import type { MarkedDatesByType, PlannerTimelineKind } from '@/lib/learning-planner-derive'
+import { CQCard } from '@/components/student-dashboard/cq/CQKit'
+import {
+  CQ_LABEL,
+  CQ_META,
+  CQ_SECTION_TITLE,
+} from '@/components/student-dashboard/cq/cqTheme'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
@@ -20,6 +26,7 @@ interface PlannerMonthCalendarProps {
   markedDates?: Set<string>
   markedDatesByType?: MarkedDatesByType
   density?: 'dashboard' | 'planner'
+  theme?: 'default' | 'cq'
   className?: string
 }
 
@@ -31,10 +38,12 @@ export function PlannerMonthCalendar({
   markedDates,
   markedDatesByType,
   density = 'planner',
+  theme = 'default',
   className,
 }: PlannerMonthCalendarProps) {
   const todayIso = toIsoDate(new Date())
   const isPlanner = density === 'planner'
+  const isCq = theme === 'cq'
 
   const { year, month, cells } = useMemo(() => {
     const y = viewMonth.getFullYear()
@@ -69,39 +78,60 @@ export function PlannerMonthCalendar({
 
   const body = (
     <>
-      <div className={cn('flex items-center justify-between gap-2', isPlanner ? 'mb-2' : 'mb-3')}>
+      <div className={cn('mb-2.5 flex items-center justify-between gap-2')}>
         <button
           type="button"
           aria-label="Previous month"
-          className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          className={cn(
+            'grid h-7 w-7 place-items-center rounded-full transition-colors',
+            isCq
+              ? 'text-[#374151] hover:bg-[#0A1020]/6'
+              : 'rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900',
+          )}
           onClick={() =>
             onViewMonthChange(new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1))
           }
         >
-          <ChevronLeft className="h-3.5 w-3.5" />
+          <ChevronLeft className="h-4 w-4" />
         </button>
-        <h2 className={cn('font-semibold text-slate-900', isPlanner ? 'text-xs' : 'text-sm')}>
+        <h2
+          className={cn(
+            isCq
+              ? CQ_SECTION_TITLE
+              : cn('font-semibold text-slate-900', isPlanner ? 'text-xs' : 'text-sm'),
+          )}
+        >
           {monthLabel}
         </h2>
         <button
           type="button"
           aria-label="Next month"
-          className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          className={cn(
+            'grid h-7 w-7 place-items-center rounded-full transition-colors',
+            isCq
+              ? 'text-[#374151] hover:bg-[#0A1020]/6'
+              : 'rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900',
+          )}
           onClick={() =>
             onViewMonthChange(new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1))
           }
         >
-          <ChevronRight className="h-3.5 w-3.5" />
+          <ChevronRight className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-px text-center">
+      <div className="grid grid-cols-7 gap-x-0.5 gap-y-1">
         {WEEKDAYS.map((wd) => (
           <span
             key={wd}
             className={cn(
-              'font-medium uppercase text-slate-400',
-              isPlanner ? 'py-0.5 text-[9px]' : 'py-1 text-[10px]',
+              'flex h-6 items-center justify-center text-center',
+              isCq
+                ? CQ_LABEL
+                : cn(
+                    'font-medium uppercase text-slate-400',
+                    isPlanner ? 'text-[9px]' : 'text-[10px]',
+                  ),
             )}
           >
             {wd}
@@ -119,43 +149,79 @@ export function PlannerMonthCalendar({
               : []
 
           return (
-            <button
+            <div
               key={`${cell.iso}-${idx}`}
-              type="button"
-              onClick={() => onSelectDate(cell.iso)}
               className={cn(
-                'relative flex flex-col items-center justify-center rounded tabular-nums transition-colors',
-                isPlanner ? 'min-h-[1.5rem] text-[11px] py-0.5' : 'aspect-square max-w-[2rem] text-xs py-1',
-                !cell.inMonth && 'text-slate-300',
-                cell.inMonth && !isSelected && 'text-slate-800 hover:bg-slate-50',
-                isSelected && 'bg-blue-600 font-semibold text-white',
-                isToday && !isSelected && 'ring-1 ring-blue-400 ring-offset-1',
+                'flex items-center justify-center',
+                isCq || isPlanner ? 'h-8' : 'h-9',
               )}
             >
-              <span>{cell.day}</span>
-              {dots.length > 0 && (
-                <span className="mt-0.5 flex h-1 gap-px" aria-hidden>
-                  {dots.map((kind) => (
-                    <span
-                      key={kind}
-                      className={cn(
-                        'rounded-full',
-                        isPlanner ? 'h-1 w-1' : 'h-1 w-1',
-                        isSelected ? 'bg-white/90' : EVENT_DOT[kind],
-                      )}
-                    />
-                  ))}
-                </span>
-              )}
-            </button>
+              <button
+                type="button"
+                onClick={() => onSelectDate(cell.iso)}
+                className={cn(
+                  'relative flex items-center justify-center rounded-full tabular-nums transition-colors',
+                  isCq
+                    ? 'h-7 w-7 text-[12px]'
+                    : cn(
+                        isPlanner ? 'h-7 w-7 text-[11px]' : 'h-8 w-8 text-xs',
+                      ),
+                  !cell.inMonth && (isCq ? 'text-zinc-300' : 'text-slate-300'),
+                  cell.inMonth &&
+                    !isSelected &&
+                    (isCq
+                      ? 'font-medium text-[#374151] hover:bg-zinc-100'
+                      : 'text-slate-800 hover:bg-slate-50'),
+                  isSelected &&
+                    (isCq
+                      ? 'bg-[#0A1020] font-semibold text-white'
+                      : 'bg-blue-600 font-semibold text-white'),
+                  isToday &&
+                    !isSelected &&
+                    (isCq
+                      ? 'font-semibold text-[#1D4ED8] ring-1 ring-[#2563EB]/45'
+                      : 'ring-1 ring-blue-400'),
+                )}
+              >
+                <span>{cell.day}</span>
+                {dots.length > 0 && (
+                  <span
+                    className="absolute bottom-0.5 left-1/2 flex h-1 -translate-x-1/2 gap-px"
+                    aria-hidden
+                  >
+                    {dots.map((kind) => (
+                      <span
+                        key={kind}
+                        className={cn(
+                          'h-1 w-1 rounded-full',
+                          isSelected ? (isCq ? 'bg-amber-300' : 'bg-white/90') : EVENT_DOT[kind],
+                        )}
+                      />
+                    ))}
+                  </span>
+                )}
+              </button>
+            </div>
           )
         })}
       </div>
+
+      {isCq && (
+        <p className={cn('mt-3 text-center', CQ_META)}>Dots mark class, quiz, or study activity</p>
+      )}
     </>
   )
 
   if (density === 'dashboard') {
     return <div className={className}>{body}</div>
+  }
+
+  if (isCq) {
+    return (
+      <CQCard className={cn('h-full', className)}>
+        {body}
+      </CQCard>
+    )
   }
 
   return (

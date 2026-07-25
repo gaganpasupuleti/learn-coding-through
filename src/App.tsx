@@ -41,6 +41,14 @@ import { JobSpyPage } from '@/components/pages/JobSpyPage'
 
 import { StudyMaterialsPage } from '@/components/pages/StudyMaterialsPage'
 
+import { PracticeStudioPage } from '@/components/pages/PracticeStudioPage'
+
+import { LiveClassesPage } from '@/components/pages/LiveClassesPage'
+
+import { AssignmentsPage } from '@/components/pages/AssignmentsPage'
+
+import { SettingsPage } from '@/components/pages/SettingsPage'
+
 import { CodePracticePage } from '@/features/code-practice/components/CodePracticePage'
 
 import { CODE_PRACTICE_ROUTE } from '@/features/code-practice/types/codePractice.types'
@@ -82,8 +90,6 @@ import { Toaster } from '@/components/ui/sonner'
 import { toast } from 'sonner'
 
 import { isRailwayPublicHost } from '@/lib/host-env'
-
-import { canAccessResumeLab } from '@/lib/resume-lab-access'
 
 import { recordRouteVisit } from '@/lib/activity'
 
@@ -151,7 +157,13 @@ export type StudentPage =
 
   | 'jobspy'
 
+  | 'live-classes'
+
+  | 'practice-studio'
+
   | 'study-materials'
+
+  | 'assignments'
 
   | 'learning-planner'
 
@@ -162,6 +174,8 @@ export type StudentPage =
   | 'resume'
 
   | 'resume-builder'
+
+  | 'settings'
 
 
 
@@ -370,17 +384,12 @@ function App() {
 
   const DEEP_LINK_PAGES: StudentPage[] = [
     'dashboard', 'calendar', 'progress', 'learning-planner', 'projects', 'hub',
-    'quiz', 'flow-roadmap', 'jobspy', 'study-materials', 'roadmapper', 'resume', 'resume-builder',
+    'quiz', 'flow-roadmap', 'jobspy', 'live-classes', 'practice-studio', 'study-materials',
+    'assignments', 'roadmapper', 'resume', 'resume-builder', 'settings',
     'practice-code', 'practice-sql', 'practice-typing', 'practice-powerbi',
   ]
 
     if (pageParam && DEEP_LINK_PAGES.includes(pageParam)) {
-      const resumeDeepLink = pageParam === 'resume' || pageParam === 'resume-builder'
-      if (resumeDeepLink && !canAccessResumeLab(getStoredUser()?.email)) {
-        setStudentPage('dashboard')
-        return
-      }
-
       setStudentPage(pageParam)
 
       return
@@ -428,13 +437,6 @@ function App() {
 
       return
 
-    }
-
-    if (
-      (page === 'resume' || page === 'resume-builder') &&
-      !canAccessResumeLab(user?.email)
-    ) {
-      return
     }
 
     setStudentPage(page)
@@ -665,8 +667,6 @@ function App() {
 
         contentMode={studentPage === 'resume-builder' ? 'fill' : 'scroll'}
 
-        canvasVariant={studentPage === 'dashboard' ? 'mission-control' : 'default'}
-
         user={user}
 
         onNavigate={handleStudentNavigate}
@@ -695,11 +695,11 @@ function App() {
 
 
 
-        {studentPage === 'resume' && canAccessResumeLab(user.email) && (
+        {studentPage === 'resume' && (
           <ResumeLabPage onOpenBuilder={() => handleStudentNavigate('resume-builder')} />
         )}
 
-        {studentPage === 'resume-builder' && canAccessResumeLab(user.email) && (
+        {studentPage === 'resume-builder' && (
           <ResumeBuilderWorkspacePage onBack={() => handleStudentNavigate('resume')} />
         )}
 
@@ -715,7 +715,20 @@ function App() {
 
         {studentPage === 'jobspy' && <JobSpyPage />}
 
+        {studentPage === 'live-classes' && <LiveClassesPage user={user} />}
 
+        {studentPage === 'practice-studio' && (
+          <PracticeStudioPage onNavigate={handleStudentNavigate} />
+        )}
+
+        {studentPage === 'assignments' && (
+          <AssignmentsPage
+            onNavigate={handleStudentNavigate}
+            onBeforeSelectQuiz={handleBeforeSelectQuiz}
+          />
+        )}
+
+        {studentPage === 'settings' && <SettingsPage user={user} />}
 
         {studentPage === 'study-materials' && <StudyMaterialsPage />}
 

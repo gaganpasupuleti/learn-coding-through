@@ -180,14 +180,14 @@ export function StudyMaterialsPage() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <CQStatCard label="Reports" value={allReports.length} detail="Career, books, projects" tone="blue" />
-        <CQStatCard label="Chapters" value={totalChapterCount()} detail="Full library" tone="green" />
+        <CQStatCard label="Chapters" value={totalChapterCount()} detail="Full library" tone="sage" />
         <CQStatCard
           label="Role families"
           value={BOOK_REPORTS_CATALOG.families.length}
           detail="Job-aligned paths"
           tone="yellow"
         />
-        <CQStatCard label="Job roles" value={JOB_ROLE_CATALOG.length} detail="Filter below" tone="purple" />
+        <CQStatCard label="Job roles" value={JOB_ROLE_CATALOG.length} detail="Filter below" tone="lavender" />
       </div>
 
       <CQCard tone="cream" className="space-y-3">

@@ -71,3 +71,42 @@ export const CQ_INK = 'text-[#111827]'
 /** Focus ring consistent with cta accent. */
 export const CQ_FOCUS =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/45 focus-visible:ring-offset-1 focus-visible:ring-offset-[#FFF9EA]'
+
+/** Outer pad; pair with CQ_PAGE_CONTAINER for large-screen centering. */
+export const CQ_PAGE_PAD = 'w-full min-w-0 px-3 py-3 sm:px-4 sm:py-4 md:px-5'
+
+/** Centered content rail — stops stretch on ≥1920px displays. */
+export const CQ_PAGE_CONTAINER = 'mx-auto w-full min-w-0 max-w-[1440px] box-border'
+
+/** Consistent gap between panels / rows. */
+export const CQ_STACK_GAP = 'gap-3'
+
+export const CQ_GRID_2 = 'grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2'
+export const CQ_GRID_3 = 'grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3'
+export const CQ_GRID_4 =
+  'grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+
+export const CQ_SECTION_HEAD = 'mb-2.5 flex items-center justify-between gap-2'
+
+export const CQ_PAGE_TITLE =
+  'text-[20px] font-semibold tracking-normal text-[#111827] sm:text-[22px]'
+
+export const CQ_BODY = 'text-[13px] leading-snug text-[#4B5563]'
+
+export const CQ_BODY_STRONG = 'text-[13px] font-semibold leading-snug text-[#111827]'
+
+export const CQ_META = 'text-[12px] leading-snug text-[#6B7280]'
+
+export const CQ_LABEL = 'text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]'
+
+export const CQ_CHIP =
+  'inline-flex items-center rounded-md px-2 py-0.5 text-[12px] font-semibold'
+
+export const CQ_METRIC =
+  'text-[22px] font-bold leading-none tabular-nums tracking-normal text-[#111827]'
+
+export const CQ_METRIC_LG =
+  'text-[26px] font-bold leading-none tabular-nums tracking-normal text-[#111827]'
+
+export const CQ_CANVAS = 'bg-[#F2EBD6]'
+export const CQ_TOPBAR = 'border-[#708090]/20 bg-[#FFFDF6]'
