@@ -73,8 +73,13 @@ def main() -> int:
         )
         totals = {"checkedCount": 0, "markedExpired": 0, "markedLinkFailed": 0, "markedUnknown": 0}
         batch_limit = max(1, args.limit)
+        pass_started = datetime.utcnow()
         while True:
-            summary = cleanup_job_links(db, limit=batch_limit)
+            summary = cleanup_job_links(
+                db,
+                limit=batch_limit,
+                checked_before=pass_started if args.all else None,
+            )
             totals["checkedCount"] += summary["checkedCount"]
             totals["markedExpired"] += summary["markedExpired"]
             totals["markedLinkFailed"] += summary["markedLinkFailed"]

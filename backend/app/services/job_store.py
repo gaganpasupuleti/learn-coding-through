@@ -70,44 +70,58 @@ def save_scraped_jobs(
     profile_key: str | None = None,
 ) -> tuple[int, int]:
     """Insert new jobs, skip duplicates. Returns (saved_count, skipped_duplicates)."""
+    from sqlalchemy.exc import IntegrityError
+
     saved = 0
     skipped = 0
-    # ponytail: bump in-memory per date — unflushed rows are invisible to _next_job_id_seq.
-    next_seq_by_date: dict[str, int] = {}
+    # ponytail: commit one row at a time so parallel scrapers don't collide on job_id.
+    # Ceiling: high insert volume is slower; upgrade = DB sequence / advisory lock.
     for job in jobs:
         existing = db.query(ScrapedJob).filter(ScrapedJob.id == job["id"]).first()
         if existing:
             skipped += 1
             continue
-        row = ScrapedJob(
-            id=job["id"],
-            source=job["source"],
-            title=job["title"],
-            company=job.get("company"),
-            location=job.get("location"),
-            job_type=job.get("jobType"),
-            date_posted=job.get("datePosted"),
-            salary_min=job.get("salaryMin"),
-            salary_max=job.get("salaryMax"),
-            currency=job.get("currency"),
-            description=job.get("description"),
-            job_url=job["jobUrl"],
-            apply_url=job.get("applyUrl"),
-            created_at=job.get("createdAt") or datetime.utcnow(),
-            link_status="active",
-            ingest_profile=job.get("ingestProfile") or profile_key,
-        )
-        created = row.created_at or datetime.utcnow()
-        date_str = ist_date_yyyymmdd(created)
-        if date_str not in next_seq_by_date:
-            next_seq_by_date[date_str] = _next_job_id_seq(db, date_str)
-        else:
-            next_seq_by_date[date_str] += 1
-        row.job_id = _format_job_id(date_str, next_seq_by_date[date_str])
-        db.add(row)
-        saved += 1
-    if saved:
-        db.commit()
+
+        inserted = False
+        for _attempt in range(8):
+            created = job.get("createdAt") or datetime.utcnow()
+            date_str = ist_date_yyyymmdd(created)
+            seq = _next_job_id_seq(db, date_str)
+            row = ScrapedJob(
+                id=job["id"],
+                source=job["source"],
+                title=job["title"],
+                company=job.get("company"),
+                location=job.get("location"),
+                job_type=job.get("jobType"),
+                date_posted=job.get("datePosted"),
+                salary_min=job.get("salaryMin"),
+                salary_max=job.get("salaryMax"),
+                currency=job.get("currency"),
+                description=job.get("description"),
+                job_url=job["jobUrl"],
+                apply_url=job.get("applyUrl"),
+                created_at=created,
+                link_status="active",
+                ingest_profile=job.get("ingestProfile") or profile_key,
+                job_id=_format_job_id(date_str, seq),
+            )
+            try:
+                db.add(row)
+                db.commit()
+                saved += 1
+                inserted = True
+                break
+            except IntegrityError:
+                db.rollback()
+                # Race on job_id with another writer, or duplicate id committed mid-loop.
+                if db.query(ScrapedJob).filter(ScrapedJob.id == job["id"]).first():
+                    skipped += 1
+                    inserted = True
+                    break
+                continue
+        if not inserted:
+            skipped += 1
     return saved, skipped
 
 
