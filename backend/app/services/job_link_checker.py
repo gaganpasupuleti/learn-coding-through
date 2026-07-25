@@ -46,15 +46,29 @@ def check_url(url: str) -> str:
         return LINK_STATUS_LINK_FAILED
 
 
-def cleanup_job_links(db: Session, *, limit: int = 50) -> dict[str, Any]:
+def cleanup_job_links(
+    db: Session,
+    *,
+    limit: int = 50,
+    checked_before: datetime | None = None,
+) -> dict[str, Any]:
     """
     Check active/unknown jobs and update link_status. Does not delete rows.
-    Returns counts summary.
+
+    When checked_before is set, only rows with null or older link_checked_at
+    are selected — so a full maintenance pass finishes without rechecking
+    the same active jobs forever.
     """
+    q = db.query(ScrapedJob).filter(
+        ScrapedJob.link_status.in_([LINK_STATUS_ACTIVE, LINK_STATUS_UNKNOWN, None])
+    )
+    if checked_before is not None:
+        q = q.filter(
+            (ScrapedJob.link_checked_at.is_(None))
+            | (ScrapedJob.link_checked_at < checked_before)
+        )
     rows = (
-        db.query(ScrapedJob)
-        .filter(ScrapedJob.link_status.in_([LINK_STATUS_ACTIVE, LINK_STATUS_UNKNOWN, None]))
-        .order_by(ScrapedJob.link_checked_at.asc().nullsfirst(), ScrapedJob.created_at.desc())
+        q.order_by(ScrapedJob.link_checked_at.asc().nullsfirst(), ScrapedJob.created_at.desc())
         .limit(limit)
         .all()
     )
