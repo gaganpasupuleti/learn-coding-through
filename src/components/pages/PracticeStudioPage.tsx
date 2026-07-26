@@ -22,6 +22,7 @@ import {
   CQ_STACK_GAP,
 } from '@/components/student-dashboard/cq/cqTheme'
 import {
+  formatLastPracticeLabel,
   getCodePracticeSummary,
   getSqlPracticeSummary,
   getTypingPracticeSummary,
@@ -35,7 +36,7 @@ type StudioTarget =
   | 'practice-powerbi'
   | 'flow-roadmap'
   | 'assignments'
-  | 'learning-planner'
+  | 'calendar'
   | 'roadmapper'
 
 interface PracticeStudioPageProps {
@@ -121,10 +122,10 @@ export function PracticeStudioPage({ onNavigate }: PracticeStudioPageProps) {
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('learning-planner')}
+                onClick={() => onNavigate('calendar')}
                 className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#4B5563] hover:bg-zinc-50"
               >
-                Planner
+                Calendar
               </button>
               <button
                 type="button"
@@ -147,8 +148,8 @@ export function PracticeStudioPage({ onNavigate }: PracticeStudioPageProps) {
             const Icon = mod.icon
             const summary = mod.summaryKey ? summaries[mod.summaryKey] : null
             const status = summary
-              ? summary.completed > 0
-                ? `${summary.pct}% · ${summary.detail}`
+              ? summary.hasActivity
+                ? `${summary.pct}% · ${formatLastPracticeLabel(summary.lastPracticeAt)}`
                 : 'Not started'
               : 'Open module'
 
@@ -164,7 +165,7 @@ export function PracticeStudioPage({ onNavigate }: PracticeStudioPageProps) {
                         {mod.title}
                       </h3>
                     </div>
-                    {summary && summary.completed > 0 ? (
+                    {summary?.hasActivity ? (
                       <span className={cn(CQ_CHIP, 'shrink-0 bg-sky-50 text-sky-800')}>
                         {summary.pct}%
                       </span>

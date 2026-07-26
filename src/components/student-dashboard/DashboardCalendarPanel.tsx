@@ -5,7 +5,16 @@ import { toIsoDate, type ReadinessBreakdown } from '@/lib/dashboard-derive'
 import { cn } from '@/lib/utils'
 
 import { CQActionButton, CQCard, CQProgressBar } from './cq/CQKit'
-import { CQ_FOCUS } from './cq/cqTheme'
+import {
+  CQ_BODY_STRONG,
+  CQ_CHIP,
+  CQ_FOCUS,
+  CQ_LABEL,
+  CQ_META,
+  CQ_SECTION_HEAD,
+  CQ_SECTION_TITLE,
+  CQ_STACK_GAP,
+} from './cq/cqTheme'
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
@@ -18,6 +27,8 @@ interface PlannerCardProps {
   dayPlan: DayLearningPlan | null
   plannerLoading: boolean
   onOpenPlanner: () => void
+  /** Shown when the day has no concrete plan (keeps momentum for new users). */
+  emptyDaySuggestion?: string
   className?: string
 }
 
@@ -41,88 +52,99 @@ export function PlannerCard({
   dayPlan,
   plannerLoading,
   onOpenPlanner,
+  emptyDaySuggestion = 'Start your first SQL module',
   className,
 }: PlannerCardProps) {
   const cells = buildMonthCells(viewMonth)
   const todayIso = toIsoDate(new Date())
   const monthLabel = viewMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+  const rawTopic = dayPlan?.topic?.trim() || ''
+  const isPlaceholderTopic =
+    !rawTopic ||
+    rawTopic === 'Self-directed study' ||
+    rawTopic === 'Select a date to preview'
+  const focusTitle = isPlaceholderTopic ? emptyDaySuggestion : rawTopic
+  const focusMeta = isPlaceholderTopic
+    ? 'Suggested next step to keep momentum'
+    : dayPlan
+      ? `${dayPlan.estimatedMinutes} min estimated`
+      : null
 
   return (
-    <CQCard className={cn('flex flex-col', className)}>
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="text-[12px] font-semibold uppercase tracking-wide text-[#708090]">
-          This month
-        </span>
-        <div className="flex items-center gap-1">
+    <CQCard className={cn('flex h-full min-w-0 w-full flex-col', className)}>
+      <div className={cn(CQ_SECTION_HEAD, 'items-center')}>
+        <h3 className={CQ_SECTION_TITLE}>Planner</h3>
+        <div className="flex shrink-0 items-center gap-0.5">
           <button
             type="button"
             aria-label="Previous month"
             onClick={() => onViewMonthChange(new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1))}
-            className={cn('grid h-7 w-7 place-items-center rounded-full text-[#374151] hover:bg-[#0A1020]/6', CQ_FOCUS)}
+            className={cn('grid h-7 w-7 place-items-center rounded-lg text-[#374151] hover:bg-zinc-100', CQ_FOCUS)}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="min-w-0 max-w-[9rem] truncate px-1 text-center text-[12px] font-semibold text-[#374151] sm:max-w-none">
+          <span className={cn('min-w-[7.5rem] text-center font-semibold text-[#374151]', CQ_META)}>
             {monthLabel}
           </span>
           <button
             type="button"
             aria-label="Next month"
             onClick={() => onViewMonthChange(new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1))}
-            className={cn('grid h-7 w-7 place-items-center rounded-full text-[#374151] hover:bg-[#0A1020]/6', CQ_FOCUS)}
+            className={cn('grid h-7 w-7 place-items-center rounded-lg text-[#374151] hover:bg-zinc-100', CQ_FOCUS)}
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-y-1 text-center text-[11px]">
+      <div className="grid w-full grid-cols-7 gap-x-0.5 gap-y-1">
         {WEEKDAYS.map((d, i) => (
-          <span key={`${d}-${i}`} className="py-0.5 font-semibold text-[#708090]">
+          <span
+            key={`${d}-${i}`}
+            className={cn(CQ_LABEL, 'flex h-6 items-center justify-center text-center')}
+          >
             {d}
           </span>
         ))}
         {cells.map((iso, i) =>
           iso === null ? (
-            <span key={`empty-${i}`} />
+            <span key={`empty-${i}`} className="flex aspect-square items-center justify-center" />
           ) : (
-            <button
-              key={iso}
-              type="button"
-              onClick={() => onSelectDate(iso)}
-              className={cn(
-                'relative mx-auto grid h-7 w-7 place-items-center rounded-full text-[12px] transition-colors',
-                CQ_FOCUS,
-                iso === selectedDate
-                  ? 'bg-[#0A1020] font-semibold text-[#FAF3E0]'
-                  : iso === todayIso
-                    ? 'font-semibold text-[#1D4ED8]'
-                    : 'text-[#374151] hover:bg-[#0A1020]/6',
-              )}
-            >
-              {Number(iso.slice(-2))}
-              {markedDates.has(iso) && iso !== selectedDate && (
-                <span className="absolute bottom-1 h-1 w-1 rounded-full bg-[#14B8A6]" />
-              )}
-            </button>
+            <div key={iso} className="flex aspect-square items-center justify-center">
+              <button
+                type="button"
+                onClick={() => onSelectDate(iso)}
+                className={cn(
+                  'relative grid h-[1.85rem] w-[1.85rem] max-h-full max-w-full place-items-center rounded-full text-[12px] tabular-nums transition-colors',
+                  CQ_FOCUS,
+                  iso === selectedDate
+                    ? 'bg-[#0A1020] font-semibold text-white'
+                    : iso === todayIso
+                      ? 'font-semibold text-[#1D4ED8] ring-1 ring-[#2563EB]/45'
+                      : 'font-medium text-[#374151] hover:bg-zinc-100',
+                )}
+              >
+                {Number(iso.slice(-2))}
+                {markedDates.has(iso) && iso !== selectedDate && (
+                  <span
+                    className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#14B8A6]"
+                    aria-hidden
+                  />
+                )}
+              </button>
+            </div>
           ),
         )}
       </div>
 
-      <div className="mt-3 rounded-xl border border-[#708090]/15 bg-[#FAF3E0]/60 p-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#708090]">
-          Selected day focus
-        </p>
+      <div className="mt-3 rounded-lg border border-[#E5E7EB] bg-zinc-50 p-3">
+        <p className={CQ_LABEL}>Selected day focus</p>
         {plannerLoading ? (
           <div className="mt-2 h-5 w-3/4 animate-pulse rounded bg-[#0A1020]/8" aria-hidden />
         ) : (
-          <p className="mt-1 text-sm font-medium text-[#111827]">
-            {dayPlan?.topic ?? 'Select a date to preview'}
-          </p>
+          <p className={cn('mt-1 font-medium', CQ_BODY_STRONG)}>{focusTitle}</p>
         )}
-        {dayPlan && !plannerLoading && (
-          <p className="mt-1 text-[12px] text-[#708090]">{dayPlan.estimatedMinutes} min estimated</p>
-        )}
+        {!plannerLoading && focusMeta ? <p className={cn('mt-1', CQ_META)}>{focusMeta}</p> : null}
       </div>
 
       <CQActionButton variant="ghost" className="mt-3 w-full" onClick={onOpenPlanner}>
@@ -147,23 +169,23 @@ export function JobReadinessPanel({
   className,
 }: JobReadinessPanelProps) {
   return (
-    <CQCard className={cn('flex h-full flex-col', className)}>
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#111827]">
-          <Briefcase className="h-4 w-4 text-[#0A1020]/70" strokeWidth={1.75} />
+    <CQCard className={cn('flex h-full min-h-[13rem] min-w-0 flex-col', className)}>
+      <div className={CQ_SECTION_HEAD}>
+        <h3 className={cn(CQ_SECTION_TITLE, 'flex items-center gap-2')}>
+          <Briefcase className="h-4 w-4 shrink-0 text-[#0A1020]/70" strokeWidth={1.75} />
           Career readiness
         </h3>
-        <span className="rounded-full bg-[#C2CDB0]/45 px-2.5 py-1 text-[13px] font-semibold tabular-nums text-[#3F6212]">
+        <span className={cn(CQ_CHIP, 'bg-[#C2CDB0]/45 tabular-nums text-[#3F6212]')}>
           {loading ? '…' : `${readiness.overall}%`}
         </span>
       </div>
-      <div className="grid flex-1 grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-x-5">
+      <div className="grid flex-1 grid-cols-2 content-start gap-x-3 gap-y-2">
         <CQProgressBar label="Resume" value={readiness.resume} />
         <CQProgressBar label="Skills" value={readiness.skill} />
         <CQProgressBar label="Interview" value={readiness.interview} />
         <CQProgressBar label="ATS" value={readiness.ats} />
       </div>
-      <CQActionButton variant="ghost" className="mt-3 w-full sm:w-auto sm:self-start" onClick={onOpenJobs}>
+      <CQActionButton variant="ghost" className="mt-3 h-9 w-full" onClick={onOpenJobs}>
         Explore jobs
         <ArrowRight className="h-3.5 w-3.5" />
       </CQActionButton>

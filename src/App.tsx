@@ -24,8 +24,6 @@ import { AssessmentGuard } from '@/components/assessment/AssessmentGuard'
 
 import { FlowRoadmapPage } from '@/components/pages/FlowRoadmapPage'
 
-import { LearningPlannerPage } from '@/components/pages/LearningPlannerPage'
-
 import { StudentDashboardPage } from '@/components/pages/StudentDashboardPage'
 
 import { StudentCalendarPage } from '@/components/pages/StudentCalendarPage'
@@ -165,7 +163,6 @@ export type StudentPage =
 
   | 'assignments'
 
-  | 'learning-planner'
 
   | 'calendar'
 
@@ -380,10 +377,18 @@ function App() {
       setStudentPage('dashboard')
       return
     }
+    if (rawPage === 'course-player') {
+      setStudentPage('study-materials')
+      return
+    }
+    if (rawPage === 'learning-planner') {
+      setStudentPage('calendar')
+      return
+    }
     const pageParam = rawPage as StudentPage | null
 
   const DEEP_LINK_PAGES: StudentPage[] = [
-    'dashboard', 'calendar', 'progress', 'learning-planner', 'projects', 'hub',
+    'dashboard', 'calendar', 'progress', 'projects', 'hub',
     'quiz', 'flow-roadmap', 'jobspy', 'live-classes', 'practice-studio', 'study-materials',
     'assignments', 'roadmapper', 'resume', 'resume-builder', 'settings',
     'practice-code', 'practice-sql', 'practice-typing', 'practice-powerbi',
@@ -683,7 +688,9 @@ function App() {
 
 
 
-        {studentPage === 'calendar' && <StudentCalendarPage user={user} />}
+        {studentPage === 'calendar' && (
+          <StudentCalendarPage user={user} onNavigate={handleStudentNavigate} />
+        )}
 
 
 
@@ -731,14 +738,6 @@ function App() {
         {studentPage === 'settings' && <SettingsPage user={user} />}
 
         {studentPage === 'study-materials' && <StudyMaterialsPage />}
-
-
-
-        {studentPage === 'learning-planner' && (
-
-          <LearningPlannerPage user={user} onNavigate={handleStudentNavigate} />
-
-        )}
 
 
 
