@@ -6,6 +6,7 @@ import {
   GitBranch,
   Keyboard,
   ListChecks,
+  Lock,
 } from 'lucide-react'
 
 import { CQCard } from '@/components/student-dashboard/cq/CQKit'
@@ -49,6 +50,7 @@ const MODULES: {
   blurb: string
   icon: typeof Code2
   summaryKey?: 'sql' | 'code' | 'typing'
+  locked?: boolean
 }[] = [
   {
     page: 'practice-sql',
@@ -74,8 +76,10 @@ const MODULES: {
   {
     page: 'practice-powerbi',
     title: 'Power BI',
-    blurb: 'DAX and dashboard practice ground.',
+    blurb: 'Locked until the Power BI practice final draft is ready.',
     icon: BarChart3,
+    // ponytail: unlock when Power BI practice final draft ships
+    locked: true,
   },
   {
     page: 'flow-roadmap',
@@ -147,15 +151,22 @@ export function PracticeStudioPage({ onNavigate }: PracticeStudioPageProps) {
           {MODULES.map((mod) => {
             const Icon = mod.icon
             const summary = mod.summaryKey ? summaries[mod.summaryKey] : null
-            const status = summary
-              ? summary.hasActivity
-                ? `${summary.pct}% · ${formatLastPracticeLabel(summary.lastPracticeAt)}`
-                : 'Not started'
-              : 'Open module'
+            const status = mod.locked
+              ? 'Coming soon'
+              : summary
+                ? summary.hasActivity
+                  ? `${summary.pct}% · ${formatLastPracticeLabel(summary.lastPracticeAt)}`
+                  : 'Not started'
+                : 'Open module'
 
             return (
               <li key={mod.page} className="min-w-0">
-                <CQCard className="flex h-full min-h-[8.5rem] flex-col">
+                <CQCard
+                  className={cn(
+                    'flex h-full min-h-[8.5rem] flex-col',
+                    mod.locked && 'opacity-70',
+                  )}
+                >
                   <div className="mb-2 flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-zinc-100 text-[#111827]">
@@ -165,7 +176,11 @@ export function PracticeStudioPage({ onNavigate }: PracticeStudioPageProps) {
                         {mod.title}
                       </h3>
                     </div>
-                    {summary?.hasActivity ? (
+                    {mod.locked ? (
+                      <span className={cn(CQ_CHIP, 'shrink-0 bg-zinc-100 text-zinc-600')}>
+                        Locked
+                      </span>
+                    ) : summary?.hasActivity ? (
                       <span className={cn(CQ_CHIP, 'shrink-0 bg-sky-50 text-sky-800')}>
                         {summary.pct}%
                       </span>
@@ -175,14 +190,24 @@ export function PracticeStudioPage({ onNavigate }: PracticeStudioPageProps) {
                   </div>
                   <p className={cn(CQ_META, 'line-clamp-2')}>{mod.blurb}</p>
                   <p className={cn(CQ_META, 'mt-2')}>{status}</p>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(mod.page)}
-                    className="mt-auto inline-flex items-center gap-1.5 pt-3 text-[13px] font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
-                  >
-                    Open
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                  </button>
+                  {mod.locked ? (
+                    <span
+                      className="mt-auto inline-flex items-center gap-1.5 pt-3 text-[13px] font-semibold text-zinc-400"
+                      title="Locked until the Power BI practice final draft is ready"
+                    >
+                      <Lock className="h-3.5 w-3.5" aria-hidden />
+                      Locked
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(mod.page)}
+                      className="mt-auto inline-flex items-center gap-1.5 pt-3 text-[13px] font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+                    >
+                      Open
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                  )}
                 </CQCard>
               </li>
             )

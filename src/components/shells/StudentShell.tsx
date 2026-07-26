@@ -105,7 +105,13 @@ const NAV_GROUPS: SidebarGroup[] = [
       { page: 'practice-code', label: 'Code Workbench', icon: <Code2 size={ICON} aria-hidden /> },
       { page: 'practice-sql', label: 'SQL Practice', icon: <Database size={ICON} aria-hidden /> },
       { page: 'practice-typing', label: 'Typing Practice', icon: <Keyboard size={ICON} aria-hidden /> },
-      { page: 'practice-powerbi', label: 'Power BI', icon: <BarChart3 size={ICON} aria-hidden /> },
+      {
+        page: 'practice-powerbi',
+        label: 'Power BI',
+        icon: <BarChart3 size={ICON} aria-hidden />,
+        // ponytail: unlock when Power BI practice final draft ships
+        locked: true,
+      },
       { page: 'flow-roadmap', label: 'Flow Path', icon: <GitBranch size={ICON} aria-hidden /> },
     ],
   },
@@ -133,8 +139,12 @@ function SidebarLink({
     'group relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400/50'
 
   if (item.locked) {
+    const lockTitle =
+      item.page === 'practice-powerbi'
+        ? 'Locked until the Power BI practice final draft is ready'
+        : 'Locked'
     return (
-      <span aria-disabled title="Locked" className={cn(base, 'cursor-not-allowed text-white/35')}>
+      <span aria-disabled title={lockTitle} className={cn(base, 'cursor-not-allowed text-white/35')}>
         {item.icon}
         <span className="truncate">{item.label}</span>
         <Lock size={12} className="ml-auto flex-shrink-0 text-white/35" aria-hidden />

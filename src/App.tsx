@@ -385,13 +385,18 @@ function App() {
       setStudentPage('calendar')
       return
     }
+    // ponytail: unlock with Power BI final draft
+    if (rawPage === 'practice-powerbi') {
+      setStudentPage('practice-studio')
+      return
+    }
     const pageParam = rawPage as StudentPage | null
 
   const DEEP_LINK_PAGES: StudentPage[] = [
     'dashboard', 'calendar', 'progress', 'projects', 'hub',
     'quiz', 'flow-roadmap', 'jobspy', 'live-classes', 'practice-studio', 'study-materials',
     'assignments', 'roadmapper', 'resume', 'resume-builder', 'settings',
-    'practice-code', 'practice-sql', 'practice-typing', 'practice-powerbi',
+    'practice-code', 'practice-sql', 'practice-typing',
   ]
 
     if (pageParam && DEEP_LINK_PAGES.includes(pageParam)) {
@@ -402,6 +407,11 @@ function App() {
     }
 
     const page = PRACTICE_PATH_TO_PAGE[window.location.pathname]
+
+    if (page === 'practice-powerbi') {
+      setStudentPage('practice-studio')
+      return
+    }
 
     if (page) {
 
@@ -442,6 +452,14 @@ function App() {
 
       return
 
+    }
+
+    // ponytail: unlock with Power BI final draft
+    if (page === 'practice-powerbi') {
+      setStudentPage('practice-studio')
+      setSelectedProjectId(null)
+      syncPracticePath('practice-studio')
+      return
     }
 
     setStudentPage(page)
