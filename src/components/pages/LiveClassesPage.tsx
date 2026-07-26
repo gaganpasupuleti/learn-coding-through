@@ -84,7 +84,7 @@ export function LiveClassesPage({ user }: LiveClassesPageProps) {
         <header>
           <h1 className={CQ_PAGE_TITLE}>Live Classes</h1>
           <p className={cn(CQ_BODY, 'mt-1 max-w-2xl')}>
-            Scheduled cohort sessions. Join opens when the class is live.
+            Scheduled cohort sessions. Join opens the Zoom (or Meet) link when your mentor adds one.
           </p>
         </header>
 
@@ -109,7 +109,7 @@ export function LiveClassesPage({ user }: LiveClassesPageProps) {
                         <div className="min-w-0">
                           <div className="mb-1 flex flex-wrap items-center gap-2">
                             <span className={cn(CQ_CHIP, 'bg-sky-50 text-sky-800')}>
-                              {session.status === 'live' ? 'Live' : 'Scheduled'}
+                              {session.meeting_url ? 'Link ready' : 'Scheduled'}
                             </span>
                             <span className={cn(CQ_META, 'truncate')}>{session.batch_name}</span>
                           </div>
@@ -130,17 +130,21 @@ export function LiveClassesPage({ user }: LiveClassesPageProps) {
                         </div>
                         <button
                           type="button"
-                          disabled={session.status !== 'live'}
+                          disabled={!session.meeting_url}
+                          onClick={() => {
+                            if (!session.meeting_url) return
+                            window.open(session.meeting_url, '_blank', 'noopener,noreferrer')
+                          }}
                           className={cn(
                             'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-semibold',
-                            session.status === 'live'
+                            session.meeting_url
                               ? 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
                               : 'cursor-not-allowed bg-zinc-100 text-zinc-500',
                           )}
                           title={
-                            session.status === 'live'
-                              ? 'Join live class'
-                              : 'Join available when class is live'
+                            session.meeting_url
+                              ? 'Open meeting link'
+                              : 'Meeting link not added yet'
                           }
                         >
                           <Video className="h-3.5 w-3.5" aria-hidden />

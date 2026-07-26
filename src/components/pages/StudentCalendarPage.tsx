@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import type { AuthUser } from '@/lib/auth'
 import { toIsoDate } from '@/lib/calendar-events'
+import { fetchCalendarEvents } from '@/lib/api'
 import { ClassCalendar } from '@/components/student-calendar/ClassCalendar'
 import { useLearningPlanner } from '@/components/learning-planner/useLearningPlanner'
 import {
@@ -20,6 +21,7 @@ import { ScheduleSidebar } from '@/components/student-calendar/schedule/Schedule
 import { ScheduleToolbar } from '@/components/student-calendar/schedule/ScheduleToolbar'
 import { WeekScheduleGrid } from '@/components/student-calendar/schedule/WeekScheduleGrid'
 import { buildScheduleDemoEvents } from '@/components/student-calendar/schedule/schedule-demo'
+import { mapCalendarEventsToSchedule } from '@/components/student-calendar/schedule/map-calendar-events'
 import {
   DEFAULT_FILTERS,
   type ScheduleEvent,
@@ -54,7 +56,7 @@ interface StudentCalendarPageProps {
   onNavigate: (page: CalendarNavPage) => void
 }
 
-export function StudentCalendarPage({ user }: StudentCalendarPageProps) {
+export function StudentCalendarPage({ user, onNavigate }: StudentCalendarPageProps) {
   const planner = useLearningPlanner(user)
 
   const [view, setView] = useState<ScheduleView>('week')
@@ -64,10 +66,38 @@ export function StudentCalendarPage({ user }: StudentCalendarPageProps) {
   const [search, setSearch] = useState('')
   const [activeEvent, setActiveEvent] = useState<ScheduleEvent | null>(null)
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null)
+  const [apiEvents, setApiEvents] = useState<ScheduleEvent[]>([])
+  const [useDemoFallback, setUseDemoFallback] = useState(false)
 
-  const allEvents = useMemo(() => buildScheduleDemoEvents(), [])
   const selected = parseIsoDate(selectedDate)
-  const weekStart = useMemo(() => getMondayOfWeek(selected), [selectedDate])
+  const weekStartIso = useMemo(() => toIsoDate(getMondayOfWeek(selected)), [selectedDate])
+  const weekStart = useMemo(() => parseIsoDate(weekStartIso), [weekStartIso])
+
+  useEffect(() => {
+    let cancelled = false
+    const monday = parseIsoDate(weekStartIso)
+    const start = toIsoDate(addDays(monday, -7))
+    const end = toIsoDate(addDays(monday, 20))
+    void (async () => {
+      try {
+        const res = await fetchCalendarEvents({ startDate: start, endDate: end })
+        if (cancelled) return
+        const mapped = mapCalendarEventsToSchedule(res.events)
+        setApiEvents(mapped)
+        setUseDemoFallback(mapped.length === 0)
+      } catch {
+        if (cancelled) return
+        setApiEvents([])
+        setUseDemoFallback(true)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [weekStartIso])
+
+  const demoEvents = useMemo(() => buildScheduleDemoEvents(), [])
+  const allEvents = useDemoFallback ? demoEvents : apiEvents
 
   const visibleEvents = useMemo(() => {
     const filtered = filterEvents(allEvents, filters)
@@ -166,10 +196,26 @@ export function StudentCalendarPage({ user }: StudentCalendarPageProps) {
             onPrev={handlePrev}
             onNext={handleNext}
             onJoin={() => {
-              const nextLive = weekEvents.find((event) => event.category === 'class')
-              if (nextLive) handleEventClick(nextLive, new DOMRect(120, 120, 0, 0))
+              const nextLive =
+                weekEvents.find((event) => event.category === 'class' && event.meetingUrl) ??
+                weekEvents.find((event) => event.category === 'class')
+              if (!nextLive) {
+                onNavigate('live-classes')
+                return
+              }
+              if (nextLive.meetingUrl) {
+                window.open(nextLive.meetingUrl, '_blank', 'noopener,noreferrer')
+                return
+              }
+              handleEventClick(nextLive, new DOMRect(120, 120, 0, 0))
             }}
           />
+
+          {useDemoFallback ? (
+            <p className={cn(CQ_META, 'rounded-lg border border-dashed border-[#E5E7EB] bg-white px-3 py-2')}>
+              Showing sample timetable until your batch has scheduled classes.
+            </p>
+          ) : null}
 
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {view === 'week' ? (
@@ -223,6 +269,7 @@ export function StudentCalendarPage({ user }: StudentCalendarPageProps) {
             setActiveEvent(null)
             setAnchorRect(null)
           }}
+          onNavigate={onNavigate}
         />
       ) : null}
     </div>

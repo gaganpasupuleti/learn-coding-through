@@ -9,6 +9,7 @@ import { useAdminWorkspaceContext } from '../AdminWorkspaceContext'
 import { defaultBatchPayload } from '../constants'
 import { StatusBadge } from '../widgets/StatusBadge'
 
+import { BatchSessionsPanel } from './BatchSessionsPanel'
 import {
   adminPaneCardClass,
   adminPaneHeaderClass,
@@ -18,6 +19,7 @@ import {
 
 export function ClassesView() {
   const {
+    token,
     batches,
     selectedBatchId,
     setSelectedBatchId,
@@ -38,7 +40,7 @@ export function ClassesView() {
 
   return (
     <div className={adminSectionRootClass}>
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-hidden xl:grid-cols-3 xl:grid-rows-1">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-auto xl:grid-cols-2 xl:grid-rows-2 2xl:grid-cols-4 2xl:grid-rows-1 2xl:overflow-hidden">
         <Card className={cn(adminPaneCardClass, 'min-h-0 p-0')}>
           <div className={cn(adminPaneHeaderClass, 'flex items-center justify-between')}>
             <span>Batches</span>
@@ -254,6 +256,13 @@ export function ClassesView() {
             )}
           </div>
         </Card>
+
+        <BatchSessionsPanel
+          token={token}
+          batchId={selectedBatchId}
+          batchName={selectedBatch?.name}
+          isBusy={isLoading}
+        />
       </div>
     </div>
   )
