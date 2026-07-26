@@ -446,6 +446,51 @@ export interface JobEnrichmentSummaryResponse {
   quiz_pack_missing_count: number
 }
 
+export interface JobEnrichmentReviewRow {
+  job_id: string
+  actual_role_id: string
+  actual_role_name: string
+  role_level_id: string
+  experience_level: string
+  job_live_status: string
+  jd_fetch_status: string
+  required_skills?: string[] | null
+  student_preparation_topics?: string[] | null
+  mapping_confidence?: number | null
+  approved_status: string
+  notes?: string | null
+}
+
+export interface JobEnrichmentReviewResponse {
+  rows: JobEnrichmentReviewRow[]
+}
+
+export interface JobEnrichmentRow {
+  job_id: string
+  actual_role_id: string
+  actual_role_name: string
+  role_level_id: string
+  experience_level: string
+  job_live_status: string
+  jd_fetch_status: string
+  jd_summary?: string | null
+  required_skills?: string[] | null
+  good_to_have_skills?: string[] | null
+  tools?: string[] | null
+  programming_languages?: string[] | null
+  databases?: string[] | null
+  frameworks?: string[] | null
+  student_preparation_topics?: string[] | null
+  quiz_pack_id?: string | null
+  mapping_confidence?: number | null
+  manual_review_needed: boolean
+  approved_status: string
+  approved_by?: number | null
+  approved_at?: string | null
+  created_at: string
+  updated_at: string
+}
+
 export interface JobEnrichmentRowPreview {
   row_number: number
   job_id: string
@@ -695,6 +740,15 @@ export const jobspyApi = {
 
   getEnrichmentSummary: (adminKey: string) =>
     jobspyAdminRequest<JobEnrichmentSummaryResponse>('/api/admin/jobs/enrichment/summary', adminKey),
+
+  getEnrichmentReview: (adminKey: string) =>
+    jobspyAdminRequest<JobEnrichmentReviewResponse>('/api/admin/jobs/enrichment/review', adminKey),
+
+  getEnrichmentDetail: (adminKey: string, jobId: string) =>
+    jobspyAdminRequest<JobEnrichmentRow>(
+      `/api/admin/jobs/enrichment/${encodeURIComponent(jobId)}`,
+      adminKey,
+    ),
 
   enrichmentImportPreview: (adminKey: string, file: File) => {
     const form = new FormData()
