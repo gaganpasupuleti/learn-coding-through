@@ -13,9 +13,7 @@ import { AdminWorkspaceProvider } from '@/components/admin/AdminWorkspaceContext
 import { adminNavItemDefs, adminNavItems } from '@/components/admin/navConfig'
 import { useAdminWorkspace } from '@/components/admin/hooks/useAdminWorkspace'
 import { AdminHeroBar } from '@/components/admin/layout/AdminHeroBar'
-import { ActivityView } from '@/components/admin/views/ActivityView'
-import { FeedbackView } from '@/components/admin/views/FeedbackView'
-import { AccessView } from '@/components/admin/views/AccessView'
+import { GovernanceView } from '@/components/admin/governance/GovernanceView'
 import { ClassesView } from '@/components/admin/views/ClassesView'
 import { DashboardView } from '@/components/admin/views/DashboardView'
 import { EmailStationView } from '@/components/admin/views/EmailStationView'
@@ -23,7 +21,6 @@ import { JobSpyOpsView } from '@/components/admin/views/JobSpyOpsView'
 import { QuizzesView } from '@/components/admin/views/QuizzesView'
 import { StudentsView } from '@/components/admin/views/StudentsView'
 import type { AuthUser } from '@/lib/auth'
-import { cn } from '@/lib/utils'
 
 import {
   governanceTabFromSection,
@@ -35,62 +32,6 @@ import {
 interface AdminPageProps {
   user: AuthUser
   onLogout: () => void
-}
-
-const GOVERNANCE_TABS: Array<{ id: GovernanceTab; label: string }> = [
-  { id: 'activity', label: 'Activity' },
-  { id: 'feedback', label: 'Feedback' },
-  { id: 'access', label: 'Access' },
-]
-
-/** Minimal Governance host — Agent F owns richer tab UI. */
-function GovernanceSection({
-  tab,
-  onTabChange,
-}: {
-  tab: GovernanceTab
-  onTabChange: (tab: GovernanceTab) => void
-}) {
-  return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div
-        role="tablist"
-        aria-label="Governance areas"
-        className="mb-2 flex flex-wrap gap-1 border-b border-slate-200 pb-2"
-      >
-        {GOVERNANCE_TABS.map((item) => {
-          const selected = tab === item.id
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              id={`governance-tab-${item.id}`}
-              onClick={() => onTabChange(item.id)}
-              className={cn(
-                'rounded-md px-3 py-1.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400/50',
-                selected
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-              )}
-            >
-              {item.label}
-            </button>
-          )
-        })}
-      </div>
-      <div
-        role="tabpanel"
-        aria-labelledby={`governance-tab-${tab}`}
-        className="flex min-h-0 flex-1 flex-col overflow-hidden"
-      >
-        {tab === 'activity' && <ActivityView />}
-        {tab === 'feedback' && <FeedbackView />}
-        {tab === 'access' && <AccessView />}
-      </div>
-    </div>
-  )
 }
 
 export function AdminPage({ user, onLogout }: AdminPageProps) {
@@ -193,7 +134,7 @@ export function AdminPage({ user, onLogout }: AdminPageProps) {
                 {activeSection === 'email-station' && <EmailStationView />}
                 {activeSection === 'quizzes' && <QuizzesView />}
                 {activeSection === 'governance' && (
-                  <GovernanceSection tab={activeGovernanceTab} onTabChange={setGovernanceTab} />
+                  <GovernanceView tab={activeGovernanceTab} onTabChange={setGovernanceTab} />
                 )}
               </div>
             </div>

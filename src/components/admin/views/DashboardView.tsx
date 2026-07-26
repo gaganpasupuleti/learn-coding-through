@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   Briefcase,
   CaretDown,
-  ChatCircleDots,
   Lightning,
   ShieldCheck,
   UsersThree,
@@ -272,9 +271,9 @@ export function DashboardView() {
             size="sm"
             variant="outline"
             className="h-7 border-slate-200 bg-white px-2.5 text-[11px] font-medium dark:border-border dark:bg-card"
-            onClick={() => setSection('access')}
+            onClick={() => setSection('students')}
           >
-            Access
+            Students
           </Button>
           <Button
             type="button"
@@ -283,26 +282,25 @@ export function DashboardView() {
             className="h-7 border-slate-200 bg-white px-2.5 text-[11px] font-medium dark:border-border dark:bg-card"
             onClick={() => setSection('jobspy-ops')}
           >
-            JobSpy Ops
+            Jobs Management
           </Button>
           <Button
             type="button"
             size="sm"
             variant="ghost"
             className="h-7 px-2.5 text-[11px] text-slate-600 dark:text-muted-foreground"
-            onClick={() => setSection('job-enrichment')}
+            onClick={() => setSection('quizzes')}
           >
-            Enrichment
+            Assessments
           </Button>
           <Button
             type="button"
             size="sm"
             variant="ghost"
             className="h-7 px-2.5 text-[11px] text-slate-600 dark:text-muted-foreground"
-            onClick={() => setSection('feedback')}
+            onClick={() => setSection('access')}
           >
-            <ChatCircleDots className="mr-1 size-3.5" />
-            Feedback
+            Access
           </Button>
         </div>
       </div>
@@ -314,7 +312,7 @@ export function DashboardView() {
       ) : null}
       {showEmptyBanner ? (
         <Card className={cn(vizTileClass, 'border-amber-200/80 px-3 py-2 text-[11px] text-amber-800 dark:border-amber-900/50 dark:text-amber-300')}>
-          No overview metrics loaded. Use Refresh in the admin header, or open Access / JobSpy Ops for live sections.
+          No overview metrics loaded. Use Refresh in the admin header, or open Access / Jobs Management for live sections.
         </Card>
       ) : null}
 
