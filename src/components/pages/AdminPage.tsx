@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/command'
 import { AdminShell } from '@/components/shells/AdminShell'
 import { AdminWorkspaceProvider } from '@/components/admin/AdminWorkspaceContext'
-import { adminNavItems } from '@/components/admin/navConfig'
+import { adminNavItemDefs, adminNavItems } from '@/components/admin/navConfig'
 import { useAdminWorkspace } from '@/components/admin/hooks/useAdminWorkspace'
 import { AdminHeroBar } from '@/components/admin/layout/AdminHeroBar'
 import { ActivityView } from '@/components/admin/views/ActivityView'
@@ -40,7 +40,7 @@ export function AdminPage({ user, onLogout }: AdminPageProps) {
         user={user}
         onLogout={onLogout}
         currentSection={ws.section}
-        sectionNav={adminNavItems.map((item) => ({ id: item.key, label: item.label }))}
+        sectionNav={adminNavItemDefs.map((item) => ({ id: item.key, label: item.label }))}
         onSectionChange={(id) => ws.setSection(id as AdminSection)}
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -92,7 +92,7 @@ export function AdminPage({ user, onLogout }: AdminPageProps) {
             </CommandList>
           </CommandDialog>
 
-          <div className="flex min-h-0 flex-1 flex-col bg-gradient-to-b from-slate-200/80 via-slate-200/70 to-slate-200/85 dark:bg-background">
+          <div className="flex min-h-0 flex-1 flex-col bg-[#F4F5F7] dark:bg-background">
             <AdminHeroBar
               user={user}
               section={ws.section}
