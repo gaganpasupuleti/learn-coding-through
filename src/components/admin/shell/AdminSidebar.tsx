@@ -3,14 +3,10 @@ import {
   CalendarDays,
   ChevronDown,
   ClipboardList,
-  History,
-  Kanban,
   LayoutDashboard,
   LogOut,
   Mail,
-  MessageSquare,
   PanelLeftClose,
-  ScanSearch,
   Shield,
   Users,
 } from 'lucide-react'
@@ -33,16 +29,12 @@ const ICON = 16
 
 const SECTION_ICONS: Record<string, ReactNode> = {
   dashboard: <LayoutDashboard size={ICON} aria-hidden />,
-  board: <Kanban size={ICON} aria-hidden />,
   students: <Users size={ICON} aria-hidden />,
   classes: <CalendarDays size={ICON} aria-hidden />,
   'jobspy-ops': <Briefcase size={ICON} aria-hidden />,
-  'job-enrichment': <ScanSearch size={ICON} aria-hidden />,
   quizzes: <ClipboardList size={ICON} aria-hidden />,
   'email-station': <Mail size={ICON} aria-hidden />,
-  activity: <History size={ICON} aria-hidden />,
-  feedback: <MessageSquare size={ICON} aria-hidden />,
-  access: <Shield size={ICON} aria-hidden />,
+  governance: <Shield size={ICON} aria-hidden />,
 }
 
 function SidebarLink({

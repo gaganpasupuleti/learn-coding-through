@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 import {
   CommandDialog,
   CommandEmpty,
@@ -14,34 +16,112 @@ import { AdminHeroBar } from '@/components/admin/layout/AdminHeroBar'
 import { ActivityView } from '@/components/admin/views/ActivityView'
 import { FeedbackView } from '@/components/admin/views/FeedbackView'
 import { AccessView } from '@/components/admin/views/AccessView'
-import { BoardView } from '@/components/admin/views/BoardView'
 import { ClassesView } from '@/components/admin/views/ClassesView'
 import { DashboardView } from '@/components/admin/views/DashboardView'
 import { EmailStationView } from '@/components/admin/views/EmailStationView'
 import { JobSpyOpsView } from '@/components/admin/views/JobSpyOpsView'
-import { JobEnrichmentView } from '@/components/admin/views/JobEnrichmentView'
 import { QuizzesView } from '@/components/admin/views/QuizzesView'
 import { StudentsView } from '@/components/admin/views/StudentsView'
 import type { AuthUser } from '@/lib/auth'
+import { cn } from '@/lib/utils'
 
-import type { AdminSection } from '@/components/admin/types'
+import {
+  governanceTabFromSection,
+  resolveAdminSection,
+  type AdminSection,
+  type GovernanceTab,
+} from '@/components/admin/types'
 
 interface AdminPageProps {
   user: AuthUser
   onLogout: () => void
 }
 
+const GOVERNANCE_TABS: Array<{ id: GovernanceTab; label: string }> = [
+  { id: 'activity', label: 'Activity' },
+  { id: 'feedback', label: 'Feedback' },
+  { id: 'access', label: 'Access' },
+]
+
+/** Minimal Governance host — Agent F owns richer tab UI. */
+function GovernanceSection({
+  tab,
+  onTabChange,
+}: {
+  tab: GovernanceTab
+  onTabChange: (tab: GovernanceTab) => void
+}) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div
+        role="tablist"
+        aria-label="Governance areas"
+        className="mb-2 flex flex-wrap gap-1 border-b border-slate-200 pb-2"
+      >
+        {GOVERNANCE_TABS.map((item) => {
+          const selected = tab === item.id
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              id={`governance-tab-${item.id}`}
+              onClick={() => onTabChange(item.id)}
+              className={cn(
+                'rounded-md px-3 py-1.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400/50',
+                selected
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+              )}
+            >
+              {item.label}
+            </button>
+          )
+        })}
+      </div>
+      <div
+        role="tabpanel"
+        aria-labelledby={`governance-tab-${tab}`}
+        className="flex min-h-0 flex-1 flex-col overflow-hidden"
+      >
+        {tab === 'activity' && <ActivityView />}
+        {tab === 'feedback' && <FeedbackView />}
+        {tab === 'access' && <AccessView />}
+      </div>
+    </div>
+  )
+}
+
 export function AdminPage({ user, onLogout }: AdminPageProps) {
   const ws = useAdminWorkspace()
+  const [governanceTab, setGovernanceTab] = useState<GovernanceTab>('activity')
+
+  const goToSection = (raw: AdminSection) => {
+    const tab = governanceTabFromSection(raw)
+    if (tab) setGovernanceTab(tab)
+    ws.setSection(resolveAdminSection(raw))
+  }
+
+  // Compat: dashboard deep-links / stale state using demoted section keys
+  useEffect(() => {
+    const tab = governanceTabFromSection(ws.section)
+    const resolved = resolveAdminSection(ws.section)
+    if (tab) setGovernanceTab(tab)
+    if (resolved !== ws.section) ws.setSection(resolved)
+  }, [ws.section, ws.setSection])
+
+  const activeSection = resolveAdminSection(ws.section)
+  const activeGovernanceTab = governanceTabFromSection(ws.section) ?? governanceTab
 
   return (
     <AdminWorkspaceProvider value={ws}>
       <AdminShell
         user={user}
         onLogout={onLogout}
-        currentSection={ws.section}
+        currentSection={activeSection}
         sectionNav={adminNavItemDefs.map((item) => ({ id: item.key, label: item.label }))}
-        onSectionChange={(id) => ws.setSection(id as AdminSection)}
+        onSectionChange={(id) => goToSection(id as AdminSection)}
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <CommandDialog
@@ -60,7 +140,7 @@ export function AdminPage({ user, onLogout }: AdminPageProps) {
                     key={item.key}
                     value={`${item.label} ${item.key}`}
                     onSelect={() => {
-                      ws.setSection(item.key)
+                      goToSection(item.key)
                       ws.setCommandOpen(false)
                     }}
                   >
@@ -95,7 +175,7 @@ export function AdminPage({ user, onLogout }: AdminPageProps) {
           <div className="flex min-h-0 flex-1 flex-col bg-[#F4F5F7] dark:bg-background">
             <AdminHeroBar
               user={user}
-              section={ws.section}
+              section={activeSection}
               compact
               isLoading={ws.isLoading}
               search={ws.search}
@@ -106,17 +186,15 @@ export function AdminPage({ user, onLogout }: AdminPageProps) {
 
             <div className="mx-auto flex min-h-0 w-full max-w-[1680px] flex-1 flex-col overflow-hidden px-3 pb-3 pt-2 md:px-4 md:pb-4">
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                {ws.section === 'dashboard' && <DashboardView />}
-                {ws.section === 'board' && <BoardView />}
-                {ws.section === 'students' && <StudentsView />}
-                {ws.section === 'classes' && <ClassesView />}
-                {ws.section === 'jobspy-ops' && <JobSpyOpsView />}
-                {ws.section === 'email-station' && <EmailStationView />}
-                {ws.section === 'job-enrichment' && <JobEnrichmentView />}
-                {ws.section === 'quizzes' && <QuizzesView />}
-                {ws.section === 'activity' && <ActivityView />}
-                {ws.section === 'feedback' && <FeedbackView />}
-                {ws.section === 'access' && <AccessView />}
+                {activeSection === 'dashboard' && <DashboardView />}
+                {activeSection === 'students' && <StudentsView />}
+                {activeSection === 'classes' && <ClassesView />}
+                {activeSection === 'jobspy-ops' && <JobSpyOpsView />}
+                {activeSection === 'email-station' && <EmailStationView />}
+                {activeSection === 'quizzes' && <QuizzesView />}
+                {activeSection === 'governance' && (
+                  <GovernanceSection tab={activeGovernanceTab} onTabChange={setGovernanceTab} />
+                )}
               </div>
             </div>
           </div>

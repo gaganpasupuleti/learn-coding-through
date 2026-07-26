@@ -16,6 +16,7 @@ const ALL_SECTIONS: AdminSection[] = [
   'activity',
   'feedback',
   'access',
+  'governance',
 ]
 
 describe('sectionMetaContent', () => {
@@ -41,6 +42,7 @@ describe('sectionMetaContent', () => {
     expect(sectionMetaContent.students.searchLabel).toBe('Search students')
     expect(sectionMetaContent.dashboard.searchLabel).not.toBe('Search students')
     expect(sectionMetaContent.access.searchLabel).toBe('Search users or roles')
+    expect(sectionMetaContent.governance.searchLabel).toBe('Search governance')
   })
 
   it('assigns sections to the canonical sidebar groups', () => {
@@ -54,14 +56,14 @@ describe('sectionMetaContent', () => {
     )
 
     expect(Object.keys(byGroup).sort()).toEqual([...ADMIN_NAV_GROUP_ORDER].sort())
-    expect(byGroup.Overview).toEqual(['dashboard', 'board'])
-    expect(byGroup['Learning Ops']).toEqual(['students', 'classes'])
-    expect(byGroup.Jobs).toEqual(['jobspy-ops', 'job-enrichment', 'quizzes'])
+    expect(byGroup.Overview).toEqual(['dashboard'])
+    expect(byGroup['Learning Operations']).toEqual(['board', 'students', 'classes'])
+    expect(byGroup['Content and Careers']).toEqual(['jobspy-ops', 'job-enrichment', 'quizzes'])
     expect(byGroup.Communication).toEqual(['email-station'])
-    expect(byGroup.Governance).toEqual(['activity', 'feedback', 'access'])
+    expect(byGroup.Governance).toEqual(['activity', 'feedback', 'access', 'governance'])
   })
 
-  it('keeps section titles aligned with nav labels', () => {
+  it('keeps visible section titles aligned with nav labels', () => {
     for (const item of adminNavItemDefs) {
       expect(sectionMetaContent[item.key].title).toBe(item.label)
       expect(sectionMetaContent[item.key].group).toBe(item.group)

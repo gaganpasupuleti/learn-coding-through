@@ -5,20 +5,16 @@ import { ADMIN_NAV_HIDDEN_STORAGE_KEY } from '@/hooks/useAdminNavCollapsed'
 
 const FULL_NAV = [
   { id: 'dashboard', label: 'Dashboard' },
-  { id: 'board', label: 'Workflow Board' },
   { id: 'students', label: 'Students' },
-  { id: 'classes', label: 'Classes' },
-  { id: 'jobspy-ops', label: 'JobSpy Ops' },
-  { id: 'email-station', label: 'Email Station' },
-  { id: 'job-enrichment', label: 'Job Enrichment' },
-  { id: 'quizzes', label: 'Quizzes' },
-  { id: 'activity', label: 'Activity' },
-  { id: 'feedback', label: 'Feedback' },
-  { id: 'access', label: 'Access Control' },
+  { id: 'classes', label: 'Batches' },
+  { id: 'jobspy-ops', label: 'Jobs Management' },
+  { id: 'quizzes', label: 'Assessments' },
+  { id: 'email-station', label: 'Mailing' },
+  { id: 'governance', label: 'Governance' },
 ]
 
 describe('groupAdminSectionNav', () => {
-  it('preserves all Admin section IDs and caller labels across groups', () => {
+  it('preserves all visible Admin section IDs and caller labels across groups', () => {
     const groups = groupAdminSectionNav(FULL_NAV)
     const ids = groups.flatMap((g) => g.items.map((i) => i.id))
     const labels = groups.flatMap((g) => g.items.map((i) => i.label))
@@ -26,52 +22,51 @@ describe('groupAdminSectionNav', () => {
     expect(groups.map((g) => g.label)).toEqual([
       'Overview',
       'Learning Operations',
-      'Jobs and Assessments',
+      'Content and Careers',
       'Communication',
       'Governance',
     ])
     expect(ids).toEqual([
       'dashboard',
-      'board',
       'students',
       'classes',
       'jobspy-ops',
-      'job-enrichment',
       'quizzes',
       'email-station',
-      'activity',
-      'feedback',
-      'access',
+      'governance',
     ])
-    expect(labels).toContain('Workflow Board')
-    expect(labels).toContain('Access Control')
+    expect(labels).toEqual([
+      'Dashboard',
+      'Students',
+      'Batches',
+      'Jobs Management',
+      'Assessments',
+      'Mailing',
+      'Governance',
+    ])
     expect(ids).toHaveLength(FULL_NAV.length)
   })
 
   it('skips missing sections without inventing IDs', () => {
     const groups = groupAdminSectionNav([
       { id: 'dashboard', label: 'Dashboard' },
-      { id: 'access', label: 'Access Control' },
+      { id: 'governance', label: 'Governance' },
     ])
     expect(groups).toEqual([
       { label: 'Overview', items: [{ id: 'dashboard', label: 'Dashboard' }] },
-      { label: 'Governance', items: [{ id: 'access', label: 'Access Control' }] },
+      { label: 'Governance', items: [{ id: 'governance', label: 'Governance' }] },
     ])
   })
 
-  it('covers every canonical admin section id exactly once', () => {
+  it('covers every visible canonical admin section id exactly once', () => {
     const defined = ADMIN_NAV_GROUP_DEFS.flatMap((g) => [...g.itemIds])
     expect(new Set(defined).size).toBe(defined.length)
     expect(defined.sort()).toEqual(
       [
-        'access',
-        'activity',
-        'board',
         'classes',
         'dashboard',
         'email-station',
-        'feedback',
-        'job-enrichment',
+        'governance',
         'jobspy-ops',
         'quizzes',
         'students',

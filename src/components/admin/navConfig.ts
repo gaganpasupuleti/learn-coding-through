@@ -23,27 +23,25 @@ export type AdminNavItemDef = {
 }
 
 /**
- * Canonical admin nav order + sidebar groups.
- * Labels must stay aligned with sectionMeta titles.
+ * Canonical visible admin nav (sidebar + command palette).
+ * Labels must stay aligned with sectionMeta titles for these keys.
+ * Legacy keys (board, job-enrichment, activity, feedback, access) stay in
+ * AdminSection for state/compat redirects — they are not listed here.
  */
 export const adminNavItemDefs: AdminNavItemDef[] = [
   { key: 'dashboard', label: 'Dashboard', group: 'Overview' },
-  { key: 'board', label: 'Workflow Board', group: 'Overview' },
-  { key: 'students', label: 'Students', group: 'Learning Ops' },
-  { key: 'classes', label: 'Classes', group: 'Learning Ops' },
-  { key: 'jobspy-ops', label: 'JobSpy Ops', group: 'Jobs' },
-  { key: 'job-enrichment', label: 'Job Enrichment', group: 'Jobs' },
-  { key: 'quizzes', label: 'Quizzes', group: 'Jobs' },
-  { key: 'email-station', label: 'Email Station', group: 'Communication' },
-  { key: 'activity', label: 'Activity', group: 'Governance' },
-  { key: 'feedback', label: 'Feedback', group: 'Governance' },
-  { key: 'access', label: 'Access Control', group: 'Governance' },
+  { key: 'students', label: 'Students', group: 'Learning Operations' },
+  { key: 'classes', label: 'Batches', group: 'Learning Operations' },
+  { key: 'jobspy-ops', label: 'Jobs Management', group: 'Content and Careers' },
+  { key: 'quizzes', label: 'Assessments', group: 'Content and Careers' },
+  { key: 'email-station', label: 'Mailing', group: 'Communication' },
+  { key: 'governance', label: 'Governance', group: 'Governance' },
 ]
 
 export const ADMIN_NAV_GROUP_ORDER: AdminNavGroupLabel[] = [
   'Overview',
-  'Learning Ops',
-  'Jobs',
+  'Learning Operations',
+  'Content and Careers',
   'Communication',
   'Governance',
 ]
@@ -60,6 +58,7 @@ const navIcons: Record<AdminSection, ReactNode> = {
   activity: createElement(ClockCounterClockwise, { size: 16 }),
   feedback: createElement(ChatCircle, { size: 16 }),
   access: createElement(ShieldCheck, { size: 16 }),
+  governance: createElement(ShieldCheck, { size: 16 }),
 }
 
 export const adminNavItems: Array<{

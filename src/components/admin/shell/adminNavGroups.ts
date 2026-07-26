@@ -5,13 +5,13 @@ export type AdminNavGroup = {
   items: AdminShellSectionNavItem[]
 }
 
-/** Canonical Admin section order/groups — IDs must match AdminSection / navConfig. */
+/** Canonical visible Admin section order/groups — IDs must match AdminSection / navConfig. */
 export const ADMIN_NAV_GROUP_DEFS: ReadonlyArray<{ label: string; itemIds: readonly string[] }> = [
-  { label: 'Overview', itemIds: ['dashboard', 'board'] },
+  { label: 'Overview', itemIds: ['dashboard'] },
   { label: 'Learning Operations', itemIds: ['students', 'classes'] },
-  { label: 'Jobs and Assessments', itemIds: ['jobspy-ops', 'job-enrichment', 'quizzes'] },
+  { label: 'Content and Careers', itemIds: ['jobspy-ops', 'quizzes'] },
   { label: 'Communication', itemIds: ['email-station'] },
-  { label: 'Governance', itemIds: ['activity', 'feedback', 'access'] },
+  { label: 'Governance', itemIds: ['governance'] },
 ]
 
 /** Map flat `sectionNav` into sidebar groups, preserving caller labels and IDs. */

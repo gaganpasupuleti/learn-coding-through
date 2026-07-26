@@ -26,9 +26,13 @@ describe('AdminHeroBar header contract', () => {
     expect(students['aria-label']).toBe('Search students')
 
     const jobs = headerSearchProps('jobspy-ops')
-    expect(jobs.title).toBe('JobSpy Ops')
+    expect(jobs.title).toBe('Jobs Management')
     expect(jobs.placeholder).toBe('Search jobs…')
     expect(jobs['aria-label']).toBe('Search jobs')
+
+    const batches = headerSearchProps('classes')
+    expect(batches.title).toBe('Batches')
+    expect(batches.placeholder).toBe('Search batches…')
   })
 
   it('preserves refresh and command callback invocation shape', async () => {

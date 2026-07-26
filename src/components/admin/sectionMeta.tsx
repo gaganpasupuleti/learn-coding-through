@@ -15,11 +15,11 @@ import { createElement, type ReactNode } from 'react'
 
 import type { AdminSection } from './types'
 
-/** Sidebar group labels — keep in sync with AdminShell grouping. */
+/** Sidebar group labels — keep in sync with navConfig / adminNavGroups. */
 export type AdminNavGroupLabel =
   | 'Overview'
-  | 'Learning Ops'
-  | 'Jobs'
+  | 'Learning Operations'
+  | 'Content and Careers'
   | 'Communication'
   | 'Governance'
 
@@ -40,55 +40,58 @@ export const sectionMetaContent: Record<AdminSection, SectionMetaContent> = {
     searchLabel: 'Search metrics or sections',
     group: 'Overview',
   },
+  // Legacy: redirects to Students (not in visible nav)
   board: {
     title: 'Workflow Board',
     description: 'Triage students by enrollment and attention stage.',
     searchPlaceholder: 'Search workflow students…',
     searchLabel: 'Search workflow students',
-    group: 'Overview',
+    group: 'Learning Operations',
   },
   students: {
     title: 'Students',
     description: 'Directory, enrollment, and cohort assignment.',
     searchPlaceholder: 'Search students…',
     searchLabel: 'Search students',
-    group: 'Learning Ops',
+    group: 'Learning Operations',
   },
   classes: {
-    title: 'Classes',
-    description: 'Batches, seats, and class schedule operations.',
-    searchPlaceholder: 'Search classes or batches…',
-    searchLabel: 'Search classes or batches',
-    group: 'Learning Ops',
+    title: 'Batches',
+    description: 'Learning cohorts, seats, and batch operations.',
+    searchPlaceholder: 'Search batches…',
+    searchLabel: 'Search batches',
+    group: 'Learning Operations',
   },
   'jobspy-ops': {
-    title: 'JobSpy Ops',
-    description: 'Job board scrape pipeline and listing health.',
+    title: 'Jobs Management',
+    description: 'Job board pipeline health and listing operations.',
     searchPlaceholder: 'Search jobs…',
     searchLabel: 'Search jobs',
-    group: 'Jobs',
+    group: 'Content and Careers',
   },
+  // Legacy: redirects to Jobs Management (not in visible nav)
   'job-enrichment': {
     title: 'Job Enrichment',
     description: 'Review and approve enriched job descriptions.',
     searchPlaceholder: 'Search enrichments…',
     searchLabel: 'Search enrichments',
-    group: 'Jobs',
+    group: 'Content and Careers',
   },
   quizzes: {
-    title: 'Quizzes',
-    description: 'Quiz packs and assessment bank maintenance.',
-    searchPlaceholder: 'Search quizzes…',
-    searchLabel: 'Search quizzes',
-    group: 'Jobs',
+    title: 'Assessments',
+    description: 'Assessment packs and quiz bank maintenance.',
+    searchPlaceholder: 'Search assessments…',
+    searchLabel: 'Search assessments',
+    group: 'Content and Careers',
   },
   'email-station': {
-    title: 'Email Station',
+    title: 'Mailing',
     description: 'Outbound campaigns and mailing operations.',
     searchPlaceholder: 'Search campaigns or recipients…',
     searchLabel: 'Search campaigns or recipients',
     group: 'Communication',
   },
+  // Legacy tab keys: redirect to Governance (not top-level nav)
   activity: {
     title: 'Activity',
     description: 'Admin and platform activity audit trail.',
@@ -104,10 +107,17 @@ export const sectionMetaContent: Record<AdminSection, SectionMetaContent> = {
     group: 'Governance',
   },
   access: {
-    title: 'Access Control',
-    description: 'Roles, permissions, and admin access.',
+    title: 'Access',
+    description: 'Waitlist, permissions, and admin access.',
     searchPlaceholder: 'Search users or roles…',
     searchLabel: 'Search users or roles',
+    group: 'Governance',
+  },
+  governance: {
+    title: 'Governance',
+    description: 'Activity, feedback, and access controls.',
+    searchPlaceholder: 'Search governance…',
+    searchLabel: 'Search governance',
     group: 'Governance',
   },
 }
@@ -124,6 +134,7 @@ const sectionIcons: Record<AdminSection, ReactNode> = {
   activity: createElement(ClockCounterClockwise, { size: 18, weight: 'bold' }),
   feedback: createElement(ChatCircle, { size: 18, weight: 'bold' }),
   access: createElement(ShieldCheck, { size: 18, weight: 'bold' }),
+  governance: createElement(ShieldCheck, { size: 18, weight: 'bold' }),
 }
 
 export const sectionMeta: Record<
@@ -147,4 +158,5 @@ export const sectionMeta: Record<
   activity: { ...sectionMetaContent.activity, icon: sectionIcons.activity },
   feedback: { ...sectionMetaContent.feedback, icon: sectionIcons.feedback },
   access: { ...sectionMetaContent.access, icon: sectionIcons.access },
+  governance: { ...sectionMetaContent.governance, icon: sectionIcons.governance },
 }
