@@ -49,6 +49,14 @@ backend/fixture_cohort_logins.json
 # Screenshots from smoke tests
 scripts/screenshots/
 
+# Local Admin merge-readiness secrets / ephemeral proof dumps (never commit)
+qa-artifacts/admin-product/.smoke-admin.json
+qa-artifacts/admin-product/smoke-raw.json
+qa-artifacts/admin-product/MERGE_PROOFS.json
+qa-artifacts/admin-product/UI_STUDENT_WRITE.json
+qa-artifacts/admin-product/REGRESSION_EXTRAS.json
+qa-artifacts/admin-product/_*.mjs
+
 # Generated Excel exports (run scripts/export_jobs_excel.py to regenerate)
 *.xlsx
 
