@@ -24,8 +24,6 @@ import { AssessmentGuard } from '@/components/assessment/AssessmentGuard'
 
 import { FlowRoadmapPage } from '@/components/pages/FlowRoadmapPage'
 
-import { LearningPlannerPage } from '@/components/pages/LearningPlannerPage'
-
 import { StudentDashboardPage } from '@/components/pages/StudentDashboardPage'
 
 import { StudentCalendarPage } from '@/components/pages/StudentCalendarPage'
@@ -40,6 +38,14 @@ import { StudentHubPage } from '@/components/pages/StudentHubPage'
 import { JobSpyPage } from '@/components/pages/JobSpyPage'
 
 import { StudyMaterialsPage } from '@/components/pages/StudyMaterialsPage'
+
+import { PracticeStudioPage } from '@/components/pages/PracticeStudioPage'
+
+import { LiveClassesPage } from '@/components/pages/LiveClassesPage'
+
+import { AssignmentsPage } from '@/components/pages/AssignmentsPage'
+
+import { SettingsPage } from '@/components/pages/SettingsPage'
 
 import { CodePracticePage } from '@/features/code-practice/components/CodePracticePage'
 
@@ -82,8 +88,6 @@ import { Toaster } from '@/components/ui/sonner'
 import { toast } from 'sonner'
 
 import { isRailwayPublicHost } from '@/lib/host-env'
-
-import { canAccessResumeLab } from '@/lib/resume-lab-access'
 
 import { recordRouteVisit } from '@/lib/activity'
 
@@ -151,9 +155,14 @@ export type StudentPage =
 
   | 'jobspy'
 
+  | 'live-classes'
+
+  | 'practice-studio'
+
   | 'study-materials'
 
-  | 'learning-planner'
+  | 'assignments'
+
 
   | 'calendar'
 
@@ -162,6 +171,8 @@ export type StudentPage =
   | 'resume'
 
   | 'resume-builder'
+
+  | 'settings'
 
 
 
@@ -366,21 +377,24 @@ function App() {
       setStudentPage('dashboard')
       return
     }
+    if (rawPage === 'course-player') {
+      setStudentPage('study-materials')
+      return
+    }
+    if (rawPage === 'learning-planner') {
+      setStudentPage('calendar')
+      return
+    }
     const pageParam = rawPage as StudentPage | null
 
   const DEEP_LINK_PAGES: StudentPage[] = [
-    'dashboard', 'calendar', 'progress', 'learning-planner', 'projects', 'hub',
-    'quiz', 'flow-roadmap', 'jobspy', 'study-materials', 'roadmapper', 'resume', 'resume-builder',
+    'dashboard', 'calendar', 'progress', 'projects', 'hub',
+    'quiz', 'flow-roadmap', 'jobspy', 'live-classes', 'practice-studio', 'study-materials',
+    'assignments', 'roadmapper', 'resume', 'resume-builder', 'settings',
     'practice-code', 'practice-sql', 'practice-typing', 'practice-powerbi',
   ]
 
     if (pageParam && DEEP_LINK_PAGES.includes(pageParam)) {
-      const resumeDeepLink = pageParam === 'resume' || pageParam === 'resume-builder'
-      if (resumeDeepLink && !canAccessResumeLab(getStoredUser()?.email)) {
-        setStudentPage('dashboard')
-        return
-      }
-
       setStudentPage(pageParam)
 
       return
@@ -428,13 +442,6 @@ function App() {
 
       return
 
-    }
-
-    if (
-      (page === 'resume' || page === 'resume-builder') &&
-      !canAccessResumeLab(user?.email)
-    ) {
-      return
     }
 
     setStudentPage(page)
@@ -665,8 +672,6 @@ function App() {
 
         contentMode={studentPage === 'resume-builder' ? 'fill' : 'scroll'}
 
-        canvasVariant={studentPage === 'dashboard' ? 'mission-control' : 'default'}
-
         user={user}
 
         onNavigate={handleStudentNavigate}
@@ -683,7 +688,9 @@ function App() {
 
 
 
-        {studentPage === 'calendar' && <StudentCalendarPage user={user} />}
+        {studentPage === 'calendar' && (
+          <StudentCalendarPage user={user} onNavigate={handleStudentNavigate} />
+        )}
 
 
 
@@ -695,11 +702,11 @@ function App() {
 
 
 
-        {studentPage === 'resume' && canAccessResumeLab(user.email) && (
+        {studentPage === 'resume' && (
           <ResumeLabPage onOpenBuilder={() => handleStudentNavigate('resume-builder')} />
         )}
 
-        {studentPage === 'resume-builder' && canAccessResumeLab(user.email) && (
+        {studentPage === 'resume-builder' && (
           <ResumeBuilderWorkspacePage onBack={() => handleStudentNavigate('resume')} />
         )}
 
@@ -715,17 +722,22 @@ function App() {
 
         {studentPage === 'jobspy' && <JobSpyPage />}
 
+        {studentPage === 'live-classes' && <LiveClassesPage user={user} />}
 
+        {studentPage === 'practice-studio' && (
+          <PracticeStudioPage onNavigate={handleStudentNavigate} />
+        )}
+
+        {studentPage === 'assignments' && (
+          <AssignmentsPage
+            onNavigate={handleStudentNavigate}
+            onBeforeSelectQuiz={handleBeforeSelectQuiz}
+          />
+        )}
+
+        {studentPage === 'settings' && <SettingsPage user={user} />}
 
         {studentPage === 'study-materials' && <StudyMaterialsPage />}
-
-
-
-        {studentPage === 'learning-planner' && (
-
-          <LearningPlannerPage user={user} onNavigate={handleStudentNavigate} />
-
-        )}
 
 
 

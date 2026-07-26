@@ -40,14 +40,16 @@ import {
 import { SubmitFeedbackDialog } from '@/components/feedback/SubmitFeedbackDialog'
 import { useStudentNavCollapsed } from '@/hooks/useStudentNavCollapsed'
 import { type AuthUser, clearAuth, isDemoUser } from '@/lib/auth'
-import { canAccessResumeLab } from '@/lib/resume-lab-access'
 import { cn } from '@/lib/utils'
 
 type StudentPage =
   | 'dashboard'
   | 'hub'
   | 'jobspy'
+  | 'live-classes'
+  | 'practice-studio'
   | 'study-materials'
+  | 'assignments'
   | 'projects'
   | 'practice-code'
   | 'practice-sql'
@@ -56,10 +58,10 @@ type StudentPage =
   | 'quiz'
   | 'roadmapper'
   | 'flow-roadmap'
-  | 'learning-planner'
   | 'calendar'
   | 'progress'
   | 'resume'
+  | 'settings'
 
 interface StudentShellProps {
   currentPage: StudentPage
@@ -79,43 +81,41 @@ const ICON = 16
 
 const NAV_GROUPS: SidebarGroup[] = [
   {
-    label: 'Menu',
+    label: 'Main',
     items: [
       { page: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={ICON} aria-hidden /> },
-      { page: 'jobspy', label: 'Jobs', icon: <Briefcase size={ICON} aria-hidden /> },
-      { label: 'Live Classes', icon: <GraduationCap size={ICON} aria-hidden />, soon: true },
-      { label: 'Practice Studio', icon: <FlaskConical size={ICON} aria-hidden />, soon: true },
+      { page: 'calendar', label: 'Calendar', icon: <CalendarDays size={ICON} aria-hidden /> },
+      { page: 'live-classes', label: 'Live Classes', icon: <GraduationCap size={ICON} aria-hidden /> },
+      { page: 'assignments', label: 'Assignments', icon: <ClipboardList size={ICON} aria-hidden /> },
       { page: 'study-materials', label: 'Study Materials', icon: <BookOpen size={ICON} aria-hidden /> },
-      { label: 'Assignments', icon: <ClipboardList size={ICON} aria-hidden />, soon: true },
+    ],
+  },
+  {
+    label: 'Account',
+    items: [
+      { page: 'settings', label: 'Settings', icon: <Settings size={ICON} aria-hidden /> },
       { page: 'progress', label: 'Progress', icon: <TrendingUp size={ICON} aria-hidden /> },
-      { label: 'Settings', icon: <Settings size={ICON} aria-hidden />, soon: true },
+      { page: 'hub', label: 'Hub', icon: <LayoutGrid size={ICON} aria-hidden /> },
     ],
   },
   {
     label: 'Practice',
     items: [
+      { page: 'practice-studio', label: 'Practice Studio', icon: <FlaskConical size={ICON} aria-hidden /> },
       { page: 'practice-code', label: 'Code Workbench', icon: <Code2 size={ICON} aria-hidden /> },
       { page: 'practice-sql', label: 'SQL Practice', icon: <Database size={ICON} aria-hidden /> },
       { page: 'practice-typing', label: 'Typing Practice', icon: <Keyboard size={ICON} aria-hidden /> },
-      { page: 'practice-powerbi', label: 'Power BI Practice Ground', icon: <BarChart3 size={ICON} aria-hidden /> },
-      { page: 'quiz', label: 'Quiz', icon: <ClipboardList size={ICON} aria-hidden /> },
+      { page: 'practice-powerbi', label: 'Power BI', icon: <BarChart3 size={ICON} aria-hidden /> },
       { page: 'flow-roadmap', label: 'Flow Path', icon: <GitBranch size={ICON} aria-hidden /> },
-    ],
-  },
-  {
-    label: 'Learn',
-    items: [
-      { page: 'calendar', label: 'Calendar', icon: <CalendarDays size={ICON} aria-hidden /> },
-      { page: 'learning-planner', label: 'Learning Planner', icon: <BookOpen size={ICON} aria-hidden /> },
-      { page: 'projects', label: 'Projects', icon: <Boxes size={ICON} aria-hidden />, locked: true },
-      { page: 'hub', label: 'Hub', icon: <LayoutGrid size={ICON} aria-hidden /> },
     ],
   },
   {
     label: 'Career',
     items: [
       { page: 'roadmapper', label: 'Career Map', icon: <Map size={ICON} aria-hidden /> },
+      { page: 'jobspy', label: 'Jobs', icon: <Briefcase size={ICON} aria-hidden /> },
       { page: 'resume', label: 'Resume Lab', icon: <FileText size={ICON} aria-hidden /> },
+      { page: 'projects', label: 'Projects', icon: <Boxes size={ICON} aria-hidden />, locked: true },
     ],
   },
 ]
@@ -236,20 +236,17 @@ function SidebarBody({
             <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
               {group.label}
             </p>
-            {group.items.map((item) => {
-              const gated =
-                item.page === 'resume' && !canAccessResumeLab(user.email)
-                  ? { ...item, locked: true as const }
-                  : item
-              return (
-                <SidebarLink
-                  key={item.label}
-                  item={gated}
-                  active={item.page === currentPage}
-                  onNavigate={onNavigate}
-                />
-              )
-            })}
+            {group.items.map((item) => (
+              <SidebarLink
+                key={item.label}
+                item={item}
+                active={
+                  item.page === currentPage ||
+                  (item.page === 'assignments' && currentPage === 'quiz')
+                }
+                onNavigate={onNavigate}
+              />
+            ))}
           </div>
         ))}
       </nav>
@@ -294,6 +291,13 @@ function SidebarBody({
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => onNavigate('settings')}
+              className="cursor-pointer"
+            >
+              <Settings size={14} className="mr-2" />
+              Settings
+            </DropdownMenuItem>
             <DropdownMenuItem
               onClick={onLogout}
               className="cursor-pointer text-red-600 focus:text-red-600"
