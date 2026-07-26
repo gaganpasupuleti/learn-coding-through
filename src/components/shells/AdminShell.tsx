@@ -1,9 +1,16 @@
-import { Button } from '@/components/ui/button'
-import { Cube, SignOut, User } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+
+import { AdminSidebarBody } from '@/components/admin/shell/AdminSidebar'
+import {
+  groupAdminSectionNav,
+  type AdminShellSectionNavItem,
+} from '@/components/admin/shell/adminNavGroups'
+import { useAdminNavCollapsed } from '@/hooks/useAdminNavCollapsed'
 import { type AuthUser, clearAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
 
-export type AdminShellSectionNavItem = { id: string; label: string }
+export type { AdminShellSectionNavItem }
 
 interface AdminShellProps {
   user: AuthUser
@@ -14,6 +21,32 @@ interface AdminShellProps {
   onSectionChange?: (sectionId: string) => void
 }
 
+function NavToggleButton({
+  hidden,
+  onToggle,
+  className,
+}: {
+  hidden: boolean
+  onToggle: () => void
+  className?: string
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-lg border border-[#0A1020]/12 bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#0A1020] shadow-sm transition-colors hover:bg-[#FAF3E0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40',
+        className,
+      )}
+      aria-label={hidden ? 'Show navigation menu' : 'Hide navigation menu'}
+      title={hidden ? 'Show menu' : 'Hide menu'}
+    >
+      {hidden ? <PanelLeftOpen className="h-4 w-4" aria-hidden /> : <PanelLeftClose className="h-4 w-4" aria-hidden />}
+      <span>{hidden ? 'Show menu' : 'Hide menu'}</span>
+    </button>
+  )
+}
+
 export function AdminShell({
   user,
   onLogout,
@@ -22,99 +55,113 @@ export function AdminShell({
   sectionNav,
   onSectionChange,
 }: AdminShellProps) {
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const { hidden, toggleHidden } = useAdminNavCollapsed()
+
   const handleLogout = () => {
     clearAuth()
     onLogout()
   }
 
-  const hasPillNav = Boolean(sectionNav?.length && onSectionChange)
+  const hasNav = Boolean(sectionNav?.length && onSectionChange)
+  const groups = hasNav ? groupAdminSectionNav(sectionNav!) : []
+
+  const go = (sectionId: string) => {
+    setMobileOpen(false)
+    onSectionChange?.(sectionId)
+  }
+
+  const sidebar = hasNav ? (
+    <AdminSidebarBody
+      groups={groups}
+      currentSection={currentSection}
+      onToggleHidden={toggleHidden}
+      onSectionChange={go}
+      user={user}
+      onLogout={handleLogout}
+    />
+  ) : null
 
   return (
-    <div className="admin-theme flex h-dvh max-h-dvh min-h-0 flex-col overflow-hidden bg-background">
-      {/* Navigation — white topbar + segmented pill track */}
-      <nav className="z-50 shrink-0 border-b border-slate-200 bg-white" aria-label="Admin">
-        <div className="container mx-auto px-4 sm:px-6 py-3">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            {/* Brand */}
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center shadow-md shadow-primary/25">
-                <Cube size={20} className="text-primary-foreground" weight="bold" />
-              </div>
-              <div className="min-w-0 leading-tight">
-                <span className="text-lg font-bold tracking-tight text-slate-900 block truncate">CodeQuest</span>
-                <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Admin</span>
-              </div>
-            </div>
+    <div className="admin-theme flex h-dvh max-h-dvh min-h-0 overflow-hidden bg-[#F4F5F7]">
+      {hasNav ? (
+        <>
+          <aside
+            className={cn(
+              'hidden flex-shrink-0 overflow-hidden bg-[#0A1020] transition-[width,margin] duration-200 lg:block',
+              hidden ? 'w-0' : 'w-60',
+            )}
+            aria-hidden={hidden}
+          >
+            {!hidden ? sidebar : null}
+          </aside>
 
-            {hasPillNav ? (
-              <div className="order-last flex min-w-0 flex-1 justify-center lg:order-none">
-                {/* Mobile / tablet: select (touch-friendly) */}
-                <label className="flex w-full max-w-md flex-col gap-1 md:hidden">
-                  <span className="sr-only">Workspace section</span>
-                  <select
-                    className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800"
-                    value={currentSection ?? sectionNav![0]?.id}
-                    onChange={(event) => onSectionChange!(event.target.value)}
-                    aria-label="Workspace sections"
-                  >
-                    {sectionNav!.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {/* Laptop+: pill track with horizontal scroll if needed */}
-                <div
-                  className="hidden max-w-full overflow-x-auto md:flex md:items-center md:rounded-full md:border md:border-slate-200/80 md:bg-slate-100/90 md:p-1"
-                  role="tablist"
-                  aria-label="Workspace sections"
-                >
-                  {sectionNav!.map((item) => {
-                    const active = currentSection === item.id
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        className={cn(
-                          'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200 ease-in-out lg:px-4',
-                          active
-                            ? 'bg-primary text-primary-foreground shadow-md shadow-primary/25'
-                            : 'bg-transparent text-slate-600 hover:bg-slate-200/70 hover:text-slate-900',
-                        )}
-                        onClick={() => onSectionChange!(item.id)}
-                      >
-                        {item.label}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            ) : null}
+          {mobileOpen && (
+            <div
+              className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+              onClick={() => setMobileOpen(false)}
+              aria-hidden
+            />
+          )}
+          <aside
+            className={cn(
+              'fixed inset-y-0 left-0 z-50 w-60 overflow-hidden bg-[#0A1020] transition-transform duration-200 lg:hidden',
+              mobileOpen ? 'translate-x-0' : '-translate-x-full',
+            )}
+          >
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              className="absolute right-2 top-3 z-10 rounded-lg p-1.5 text-white/60 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-400/50"
+              aria-label="Close menu"
+            >
+              <X size={18} aria-hidden />
+            </button>
+            {sidebar}
+          </aside>
+        </>
+      ) : null}
 
-            {/* User area */}
-            <div className="flex items-center justify-end gap-2 shrink-0 self-end lg:self-auto">
-              <span
-                className="text-xs text-muted-foreground items-center gap-1 hidden sm:flex max-w-[10rem] truncate rounded-full border border-border/70 bg-card px-2.5 py-1"
-                title={`${user.full_name} · ${user.email}`}
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="flex h-12 flex-shrink-0 items-center gap-2 border-b border-slate-200 bg-[#FFFDF6] px-3 pt-[env(safe-area-inset-top)] lg:h-11">
+          {hasNav ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                className="rounded-lg p-1.5 text-[#0A1020] outline-none hover:bg-[#0A1020]/5 focus-visible:ring-2 focus-visible:ring-blue-400/50 lg:hidden"
+                aria-label="Open menu"
+                aria-expanded={mobileOpen}
               >
-                <User size={13} className="shrink-0" aria-hidden />
-                <span className="truncate font-medium text-foreground/90">{user.full_name}</span>
-              </span>
-              <Button variant="outline" size="sm" className="rounded-full border-border/80" onClick={handleLogout} aria-label="Log out">
-                <SignOut size={16} className="mr-1" aria-hidden />
-                Log out
-              </Button>
-            </div>
-          </div>
-        </div>
-      </nav>
+                <Menu size={20} aria-hidden />
+              </button>
 
-      <main id="admin-main-content" className="flex min-h-0 flex-1 flex-col outline-none" tabIndex={-1}>
-        {children}
-      </main>
+              <NavToggleButton hidden={hidden} onToggle={toggleHidden} className="hidden lg:inline-flex" />
+            </>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() => go('dashboard')}
+            className="flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50 lg:hidden"
+            aria-label="CodeQuest admin dashboard"
+          >
+            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-600">
+              <LayoutDashboard size={13} className="text-white" strokeWidth={2.5} />
+            </div>
+            <span className="text-sm font-bold tracking-tight text-[#0A1020]">CodeQuest</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#0A1020]/55">Admin</span>
+          </button>
+        </div>
+
+        <main
+          id="admin-main-content"
+          className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain bg-[#F4F5F7] outline-none"
+          tabIndex={-1}
+        >
+          {children}
+        </main>
+      </div>
     </div>
   )
 }
