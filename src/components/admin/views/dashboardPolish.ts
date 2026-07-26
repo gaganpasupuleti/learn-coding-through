@@ -1,12 +1,12 @@
-/** Shared tokens for the executive dashboard “report page” look. */
+/** Shared tokens for the admin operations dashboard — white cards, thin borders. */
 export const reportCanvasClass =
-  'rounded-md border border-slate-300/50 bg-gradient-to-b from-[#eef1f5] to-[#e4e8ee] p-2 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.65)] dark:border-border dark:from-muted/40 dark:to-muted/20 dark:shadow-none'
+  'rounded-md border border-slate-200/70 bg-slate-50/70 p-2 dark:border-border dark:bg-muted/25'
 
 export const vizTileClass =
-  'rounded-lg border border-slate-200/80 bg-white/95 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_12px_-4px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.03] transition-shadow duration-200 dark:border-border dark:bg-card dark:ring-white/[0.04]'
+  'rounded-lg border border-slate-200/80 bg-white shadow-none ring-0 transition-colors duration-150 dark:border-border dark:bg-card'
 
 export const vizTileInteractiveClass =
-  `${vizTileClass} hover:border-slate-300 hover:shadow-[0_2px_8px_-2px_rgba(15,23,42,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-1 dark:hover:border-border`
+  `${vizTileClass} hover:border-primary/30 hover:bg-slate-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-1 dark:hover:border-primary/35 dark:hover:bg-muted/40`
 
 /** Root wrapper for non-dashboard admin sections (Power View canvas). */
 export const adminSectionRootClass = `${reportCanvasClass} flex min-h-0 flex-1 flex-col gap-2 overflow-hidden`
@@ -22,3 +22,6 @@ export const adminPaneHeaderClass =
 
 /** Scrollable body inside a pane (flex child). */
 export const adminPaneScrollBodyClass = 'min-h-0 flex-1 overflow-auto p-2'
+
+export const sectionLabelClass =
+  'text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-muted-foreground'
