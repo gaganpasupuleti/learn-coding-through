@@ -13,7 +13,8 @@
 | Field | Value |
 | --- | --- |
 | **latest origin/main SHA** | `6e4d2d8dea3acdd959b124e4a0f6b6d361daa850` |
-| **PR HEAD SHA** | `da150c9904a26bbddb12cb4ae10ba57d96768c36` (matches expected) |
+| **PR HEAD SHA (verified product tip)** | `da150c9904a26bbddb12cb4ae10ba57d96768c36` (matched expected at verification start) |
+| **PR HEAD SHA (after this report commit)** | `7f4625f84f04642d31294830f1a03c6fc6c6b1b0` (docs/artifacts only; no product code change) |
 | **whether main moved** | **No** — merge-base(`HEAD`, `origin/main`) == `origin/main` (`6e4d2d8d…`). Prior base `6e4d2d8d…` unchanged; no rebase/merge required. |
 | **ready for PR review** | **yes** |
 | **ready to merge** | **no** (draft; human review + residual items below; stop before merge) |
