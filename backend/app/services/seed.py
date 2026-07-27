@@ -637,11 +637,14 @@ def _upsert_quiz(db: Session, data: dict[str, Any]) -> None:
     quiz.description = data["description"]
     quiz.difficulty = data.get("difficulty", "beginner")
     quiz.estimated_time = data["estimated_time"]
+    # Open catalog lists status=published only (faculty assessment contract).
+    quiz.status = "published"
     db.flush()
     db.query(QuizCatalogQuestion).filter_by(quiz_id=quiz.id).delete()
     for q in data["questions"]:
         db.add(QuizCatalogQuestion(
             quiz_id=quiz.id,
+            question_code=q.get("question_code") or f"q-{q['order']}",
             order=q["order"],
             question_type=q["question_type"],
             title=q["title"],
@@ -654,6 +657,7 @@ def _upsert_quiz(db: Session, data: dict[str, Any]) -> None:
             code_snippet=q.get("code_snippet"),
             language=q.get("language"),
             explanation=q["explanation"],
+            is_active=True,
         ))
 
 
@@ -834,6 +838,7 @@ def _apply_student_dashboard_kpi_seed(db: Session, user: User) -> None:
     batch = db.query(LearningBatch).filter(LearningBatch.name == batch_name).first()
     if not batch:
         batch = LearningBatch(
+            batch_code="demo-spring-cohort",
             name=batch_name,
             track="Full Stack",
             days="Mon–Fri",
@@ -842,6 +847,7 @@ def _apply_student_dashboard_kpi_seed(db: Session, user: User) -> None:
             start_date=date.today(),
             seats_total=40,
             seats_filled=1,
+            is_active=True,
         )
         db.add(batch)
         db.flush()

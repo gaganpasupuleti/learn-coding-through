@@ -33,6 +33,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.core.database import Base
 from app.core.security import get_password_hash
+from app.services.faculty_import_common import slugify_code
 from app.models.models import (
     BatchEnrollment,
     BatchMode,
@@ -155,6 +156,7 @@ def _ensure_batches(db: Session) -> list[LearningBatch]:
             out.append(b)
             continue
         b = LearningBatch(
+            batch_code=slugify_code(name, "fixture-batch"),
             name=name,
             track="Full Stack",
             days="Mon–Fri",
@@ -163,6 +165,7 @@ def _ensure_batches(db: Session) -> list[LearningBatch]:
             start_date=date.today(),
             seats_total=50,
             seats_filled=STUDENT_COUNT,
+            is_active=True,
         )
         db.add(b)
         db.flush()

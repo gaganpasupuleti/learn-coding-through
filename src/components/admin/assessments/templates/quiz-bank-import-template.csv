@@ -1,8 +1,0 @@
-Quiz Slug,Order,Question Type,Title,Prompt,Explanation,Options,Correct Index,Answer,Acceptable Answers,Expected Output,Code Snippet,Language
-sample-foundations,1,mcq,HTML landmark,Which element is the primary page landmark?,The main element marks the primary content.,div|main|span|section,1,,,,,
-sample-foundations,2,true_false,CSS cascade,CSS stands for Cascading Style Sheets.,True — cascading is part of the name.,True|False,0,,,,,
-sample-foundations,3,fill_blank,Array length,What is len([1, 2, 3]) in Python?,Three elements.,,,3,3|three,,,python
-sample-foundations,4,code_output,Print output,What does this print?,print outputs the string.,,,,,hello,"print(""hello"")",python
-sample-foundations,5,sql_query,Select all,Write SQL to select every column from students.,SELECT * FROM students,,,SELECT * FROM students,SELECT * FROM students|select * from students,,,sql
-sample-foundations,6,python_debug,Off-by-one,Fix the loop so it prints 0 1 2.,range(3) yields 0..2.,,,for i in range(3): print(i),,,"for i in range(2): print(i)",python
-sample-foundations,7,scenario,Deploy choice,A hotfix must ship tonight. Best first step?,Reproduce, then patch on a short-lived branch.,Rewrite the app|Reproduce the bug|Ignore monitoring|Delete prod,1,,,,,
