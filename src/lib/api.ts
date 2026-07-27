@@ -1268,6 +1268,8 @@ export interface UpcomingSession {
   start_time: string
   end_time: string
   status: string
+  /** Present only when the backend provides a real join link. */
+  meeting_url?: string | null
 }
 
 export interface DeadlineQuizItem {
