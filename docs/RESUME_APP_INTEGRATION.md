@@ -10,11 +10,27 @@ Student browser
        ├─ Career → Resume Lab (hub)
        │    ├─ Local Connector status panel → :17891 → Ollama :11434
        │    └─ Open resume builder
-       └─ Resume builder workspace
-            └─ iframe → Resume Matcher frontend (:3000)
+       └─ Resume builder workspace (CQ shell chrome kept)
+            └─ iframe → Resume Matcher frontend (:3000) in embed mode
+                 ?embed=codequest&parentOrigin=http://localhost:5000
                  └─ Resume Matcher FastAPI (:8001)
                       └─ LiteLLM → Ollama (:11434)  [LLM_PROVIDER=ollama]
 ```
+
+### Embed mode (R2/R3)
+
+Code Quest appends embed query params when resolving `VITE_RESUME_APP_URL` (see Resume Matcher `docs/CODEQUEST_EMBED.md`):
+
+```text
+http://localhost:3000/dashboard?embed=codequest&parentOrigin=http://localhost:5000
+```
+
+- Origin-only config (`http://localhost:3000`) becomes `/dashboard` + embed params.
+- `parentOrigin` is the Code Quest shell origin (`window.location.origin`).
+- postMessage protocol: `codequest-resume-embed/v1` (identity-only; no tokens/secrets).
+- Wrong child origins are ignored on the CQ host.
+- Host UX: loading overlay, Resume Matcher unavailable + Retry, accessible iframe title.
+- Connector / Ollama unavailable banners are shown inside Resume Matcher embed chrome.
 
 Optional: CQ backend proxies a subset of RM public APIs at `/api/v1/resume-matcher/*` (JWT at the CQ boundary). Generative tailor/cover-letter work runs **inside Resume Matcher** against the same Ollama the Local Connector uses. Numerical ATS remains Code Quest deterministic policy — do not treat RM JD match % as ATS.
 
@@ -27,6 +43,7 @@ See [`docs/RESUME_MATCHER_ATTRIBUTION.md`](./RESUME_MATCHER_ATTRIBUTION.md).
 ### Code Quest (`.env`)
 
 ```env
+# Origin or full URL — CQ appends /dashboard?embed=codequest&parentOrigin=...
 VITE_RESUME_APP_URL=http://localhost:3000
 VITE_CODEQUEST_CONNECTOR_URL=http://127.0.0.1:17891
 

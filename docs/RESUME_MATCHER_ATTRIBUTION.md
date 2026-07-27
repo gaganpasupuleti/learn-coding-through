@@ -12,7 +12,7 @@ This document records third-party code reused for Resume Lab. Code Quest does no
 | Upstream | https://github.com/srbhr/Resume-Matcher |
 | Role | Student resume builder UI (Next.js), PDF/DOCX upload, JD tailor, templates, PDF export, LiteLLM/Ollama generation |
 | License | Apache-2.0 (`Resume-Matcher/LICENSE`) |
-| Runtime | Frontend `:3000` (iframe), API `:8001` (standalone; not `CODEQUEST_INTEGRATION_MODE`) |
+| Runtime | Frontend `:3000` iframe embed (`?embed=codequest&parentOrigin=…`), API `:8001` (standalone; not `CODEQUEST_INTEGRATION_MODE`) |
 
 ## Reactive Resume (retired for this product path)
 
@@ -39,3 +39,4 @@ This document records third-party code reused for Resume Lab. Code Quest does no
 - Local Connector uses device pairing (hashed bearer); `VITE_CONNECTOR_TOKEN` is removed from production usage.
 - Optional CQ → RM proxy (`/api/v1/resume-matcher/*`) requires CQ JWT; service token is optional for standalone RM.
 - Browser students use Resume Matcher via the CQ iframe; do not put RM service secrets in Vite env.
+- Embed postMessage (`codequest-resume-embed/v1`) is identity-only; CQ validates child origin and never sends tokens or private emails.

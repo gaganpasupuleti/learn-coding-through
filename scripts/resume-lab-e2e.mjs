@@ -232,14 +232,25 @@ async function main() {
     await step('open_builder_iframe_resume_matcher', async () => {
       await page.getByRole('button', { name: /Open resume builder/i }).click()
       await page.waitForURL(/page=resume-builder|resume-builder/i, { timeout: 15000 }).catch(() => {})
-      const iframe = page.locator('iframe[title*="Resume Matcher" i], iframe[title*="resume builder" i]')
+      // Shell chrome must remain (Career / Resume Lab back control)
+      await page.getByRole('button', { name: /Resume Lab/i }).waitFor({ timeout: 10000 })
+      const iframe = page.locator('iframe[title*="Resume Matcher" i], iframe[title*="Resume Lab" i]')
       await iframe.waitFor({ timeout: 20000 })
       const src = await iframe.getAttribute('src')
       if (!src || !/localhost:3000|127\.0\.0\.1:3000/i.test(src)) {
         throw new Error(`Unexpected iframe src: ${src}`)
       }
+      if (!/[?&#]embed=codequest(?:&|#|$)/.test(src) && !/[?&]embed=codequest(?:&|$)/.test(src)) {
+        throw new Error(`Expected embed=codequest in iframe src: ${src}`)
+      }
+      if (!/[?&]parentOrigin=/.test(src)) {
+        throw new Error(`Expected parentOrigin in iframe src: ${src}`)
+      }
+      if (/reactive-resume|embed-bootstrap/i.test(src)) {
+        throw new Error(`Reactive Resume path leaked into iframe src: ${src}`)
+      }
       // Wait for RM document to load inside iframe
-      const frame = page.frameLocator('iframe[title*="Resume Matcher" i], iframe[title*="resume builder" i]')
+      const frame = page.frameLocator('iframe[title*="Resume Matcher" i], iframe[title*="Resume Lab" i]')
       await frame.locator('body').waitFor({ timeout: 30000 })
       return src
     })
