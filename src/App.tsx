@@ -26,6 +26,7 @@ import {
   resolveStudentDeepLink,
   resolveStudentShellPage,
 } from '@/lib/student-navigation'
+import { studentContentModeForPage } from '@/lib/practice-workspace-chrome'
 
 import { FlowRoadmapPage } from '@/components/pages/FlowRoadmapPage'
 
@@ -649,7 +650,7 @@ function App() {
 
         currentPage={resolveStudentShellPage(studentPage)}
 
-        contentMode={studentPage === 'resume-builder' ? 'fill' : 'scroll'}
+        contentMode={studentContentModeForPage(studentPage)}
 
         user={user}
 
