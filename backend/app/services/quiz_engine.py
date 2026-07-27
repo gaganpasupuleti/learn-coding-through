@@ -58,14 +58,24 @@ def split_pipe_list(raw: str | None) -> list[str]:
     return [part.strip() for part in str(raw).split("|") if part.strip()]
 
 
-def start_catalog_attempt(db: Session, *, user_id: int, quiz_slug: str) -> dict[str, Any]:
+def start_catalog_attempt(
+    db: Session,
+    *,
+    user_id: int,
+    quiz_slug: str,
+    assignment_id: int | None = None,
+    shuffle_questions: bool | None = None,
+    shuffle_options: bool | None = None,
+) -> dict[str, Any]:
     quiz = db.query(QuizCatalog).filter_by(slug=quiz_slug).first()
     if not quiz:
         raise ValueError("Quiz not found")
+    if quiz.status == "archived":
+        raise ValueError("Quiz is archived")
 
     questions = (
         db.query(QuizCatalogQuestion)
-        .filter_by(quiz_id=quiz.id)
+        .filter_by(quiz_id=quiz.id, is_active=True)
         .order_by(QuizCatalogQuestion.order)
         .all()
     )
@@ -73,7 +83,10 @@ def start_catalog_attempt(db: Session, *, user_id: int, quiz_slug: str) -> dict[
         raise ValueError("Quiz has no questions")
 
     question_order = [question.id for question in questions]
-    random.shuffle(question_order)
+    do_shuffle_questions = quiz.shuffle_questions if shuffle_questions is None else shuffle_questions
+    do_shuffle_options = True if shuffle_options is None else shuffle_options
+    if do_shuffle_questions:
+        random.shuffle(question_order)
 
     option_orders: dict[str, list[int]] = {}
     for question in questions:
@@ -84,7 +97,8 @@ def start_catalog_attempt(db: Session, *, user_id: int, quiz_slug: str) -> dict[
         if len(options) < 2:
             continue
         indices = list(range(len(options)))
-        random.shuffle(indices)
+        if do_shuffle_options:
+            random.shuffle(indices)
         option_orders[str(question.id)] = indices
 
     attempt_id = str(uuid.uuid4())
@@ -92,6 +106,7 @@ def start_catalog_attempt(db: Session, *, user_id: int, quiz_slug: str) -> dict[
         id=attempt_id,
         user_id=user_id,
         quiz_id=quiz.id,
+        assignment_id=assignment_id,
         quiz_slug=quiz.slug,
         question_order_json=json.dumps(question_order),
         option_orders_json=json.dumps(option_orders),

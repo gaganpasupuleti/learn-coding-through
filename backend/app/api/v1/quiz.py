@@ -1,37 +1,62 @@
 import json
+from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core.database import get_db
 from app.models.models import (
+    BatchEnrollment,
     Quiz,
+    QuizAssignment,
     QuizCatalog,
+    QuizCatalogAttempt,
     QuizCatalogQuestion,
     QuizQuestion,
     Submission,
     SubmissionStatus,
     User,
 )
+from app.schemas.admin_assessments import AssignedQuizOut
 from app.schemas.quiz import (
     QuizAttemptStartResponse,
     QuizAttemptSubmitRequest,
     QuizAttemptSubmitResponse,
 )
+from app.services.faculty_assessment_service import list_assigned_for_student
 from app.services.quiz_engine import start_catalog_attempt, submit_catalog_attempt
 
 
 router = APIRouter(prefix="/quiz", tags=["Quiz"])
 
 
+def _student_question_payload(q: QuizCatalogQuestion) -> dict:
+    """Public/student payload — never include answer keys or explanations."""
+    return {
+        "id": q.id,
+        "type": q.question_type,
+        "title": q.title,
+        "prompt": q.prompt,
+        "options": json.loads(q.options_json) if q.options_json else None,
+        "code": q.code_snippet,
+        "language": q.language,
+        "marks": q.marks,
+    }
+
+
 # ── Public catalog endpoints (no auth required) ───────────────────────────────
 
 @router.get("/catalog")
 def list_quiz_catalog(db: Session = Depends(get_db)):
-    """Return all quizzes available in the catalog."""
-    quizzes = db.query(QuizCatalog).order_by(QuizCatalog.id).all()
+    """Return published open-library quizzes (answers never included)."""
+    quizzes = (
+        db.query(QuizCatalog)
+        .filter(QuizCatalog.status == "published")
+        .order_by(QuizCatalog.id)
+        .all()
+    )
     return [
         {
             "id": q.slug,
@@ -39,7 +64,9 @@ def list_quiz_catalog(db: Session = Depends(get_db)):
             "description": q.description,
             "difficulty": q.difficulty,
             "estimatedTime": q.estimated_time,
-            "questionCount": db.query(QuizCatalogQuestion).filter_by(quiz_id=q.id).count(),
+            "questionCount": db.query(QuizCatalogQuestion)
+            .filter_by(quiz_id=q.id, is_active=True)
+            .count(),
         }
         for q in quizzes
     ]
@@ -47,13 +74,13 @@ def list_quiz_catalog(db: Session = Depends(get_db)):
 
 @router.get("/catalog/{slug}")
 def get_quiz_catalog(slug: str, db: Session = Depends(get_db)):
-    """Return a specific catalog quiz with all its questions."""
+    """Return a published catalog quiz without answer keys."""
     quiz = db.query(QuizCatalog).filter_by(slug=slug).first()
-    if not quiz:
+    if not quiz or quiz.status != "published":
         raise HTTPException(status_code=404, detail="Quiz not found")
     questions = (
         db.query(QuizCatalogQuestion)
-        .filter_by(quiz_id=quiz.id)
+        .filter_by(quiz_id=quiz.id, is_active=True)
         .order_by(QuizCatalogQuestion.order)
         .all()
     )
@@ -63,24 +90,17 @@ def get_quiz_catalog(slug: str, db: Session = Depends(get_db)):
         "description": quiz.description,
         "difficulty": quiz.difficulty,
         "estimatedTime": quiz.estimated_time,
-        "questions": [
-            {
-                "id": q.id,
-                "type": q.question_type,
-                "title": q.title,
-                "prompt": q.prompt,
-                "options": json.loads(q.options_json) if q.options_json else None,
-                "correctIndex": q.correct_index,
-                "answer": q.answer,
-                "acceptableAnswers": json.loads(q.acceptable_answers_json) if q.acceptable_answers_json else None,
-                "expectedOutput": q.expected_output,
-                "code": q.code_snippet,
-                "language": q.language,
-                "explanation": q.explanation,
-            }
-            for q in questions
-        ],
+        "questions": [_student_question_payload(q) for q in questions],
     }
+
+
+@router.get("/assigned", response_model=list[AssignedQuizOut])
+def list_assigned_quizzes(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Published assignments for the student's active batch enrollments within window."""
+    return list_assigned_for_student(db, current_user.id)
 
 
 class QuizAnswer(BaseModel):
@@ -170,14 +190,78 @@ def submit_quiz(
     return QuizSubmitResponse(score=score, passed=passed)
 
 
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _resolve_assignment_for_start(
+    db: Session, *, user_id: int, quiz: QuizCatalog, assignment_code: str | None
+) -> QuizAssignment | None:
+    if not assignment_code:
+        return None
+    assignment = db.query(QuizAssignment).filter_by(assignment_code=assignment_code.strip()).first()
+    if not assignment or assignment.quiz_id != quiz.id:
+        raise HTTPException(status_code=404, detail="Assignment not found for quiz")
+    if assignment.status == "closed":
+        raise HTTPException(status_code=409, detail="Assignment is closed; new attempts blocked")
+    if assignment.status != "published":
+        raise HTTPException(status_code=409, detail="Assignment is not published")
+    now = _utcnow()
+    if assignment.available_from and assignment.available_from > now:
+        raise HTTPException(status_code=409, detail="Assignment is not available yet")
+    if assignment.due_at and assignment.due_at < now:
+        raise HTTPException(status_code=409, detail="Assignment due date has passed")
+    enrolled = (
+        db.query(BatchEnrollment)
+        .filter_by(batch_id=assignment.batch_id, user_id=user_id, status="active")
+        .first()
+    )
+    if not enrolled:
+        raise HTTPException(status_code=403, detail="Not enrolled in assignment batch")
+    limit = assignment.attempts_allowed if assignment.attempts_allowed is not None else quiz.attempts_allowed
+    if limit is not None:
+        used = (
+            db.query(QuizCatalogAttempt)
+            .filter_by(user_id=user_id, assignment_id=assignment.id)
+            .count()
+        )
+        if used >= limit:
+            raise HTTPException(status_code=409, detail="Attempt limit reached for assignment")
+    return assignment
+
+
 @router.post("/catalog/{slug}/attempts/start", response_model=QuizAttemptStartResponse)
 def start_quiz_attempt(
     slug: str,
+    assignment_code: str | None = Query(default=None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    quiz = db.query(QuizCatalog).filter_by(slug=slug).first()
+    if not quiz:
+        raise HTTPException(status_code=404, detail="Quiz not found")
+    assignment = _resolve_assignment_for_start(
+        db, user_id=current_user.id, quiz=quiz, assignment_code=assignment_code
+    )
+    if assignment is None and quiz.status != "published":
+        raise HTTPException(status_code=404, detail="Quiz not found")
+    if assignment is None and quiz.attempts_allowed is not None:
+        used = (
+            db.query(QuizCatalogAttempt)
+            .filter_by(user_id=current_user.id, quiz_id=quiz.id, assignment_id=None)
+            .count()
+        )
+        if used >= quiz.attempts_allowed:
+            raise HTTPException(status_code=409, detail="Attempt limit reached for quiz")
     try:
-        payload = start_catalog_attempt(db, user_id=current_user.id, quiz_slug=slug)
+        payload = start_catalog_attempt(
+            db,
+            user_id=current_user.id,
+            quiz_slug=slug,
+            assignment_id=assignment.id if assignment else None,
+            shuffle_questions=assignment.shuffle_questions if assignment else quiz.shuffle_questions,
+            shuffle_options=assignment.shuffle_options if assignment else True,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return QuizAttemptStartResponse(**payload)
