@@ -1,0 +1,14 @@
+{
+  "body1": "SETTINGS\n+\nINITIALIZE MASTER RESUME\n\n// Initialize Sequence\n\nCREATE RESUME",
+  "body2": "SETTINGS\n+\nINITIALIZE MASTER RESUME\n\n// Initialize Sequence\n\nCREATE RESUME",
+  "body3": "SETTINGS\n+\nINITIALIZE MASTER RESUME\n\n// Initialize Sequence\n\nCREATE RESUME",
+  "fileCount": 0,
+  "uploaded": false,
+  "hub": "CodeQuest\n\nMAIN\n\nDashboard\nCalendar\nLive Classes\nAssignments\nStudy Materials\n\nACCOUNT\n\nSettings\nProgress\nHub\n\nPRACTICE\n\nPractice Studio\nCode Workbench\nSQL Practice\nTyping Practice\nPower BI\nFlow Path\n\nCAREER\n\nCareer Map\nJobs\nResume Lab\nProjects\nFeedback\nDS\nDemo Student\ndemo@student.com\nHide menu\nCode Quest Resume Lab\nLocal AI ready\n\nPair your Local Connector here (proves Ollama is ready), then open Resume Matcher to upload, tailor to a job description, and export.\n\nLocal AI Connector\n\nPair this browser with the connector running on your laptop. Generation uses Ollama locally — no cloud token is stored in the app config.\n\nRefresh\n\nCONNECTOR\n\nRunning\n\nPAIRING\n\nUnpaired\n\nOLLAMA\n\nConnected\n\nMODEL",
+  "consoleErr": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "net": []
+}

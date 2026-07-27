@@ -1,0 +1,124 @@
+{
+  "base": "http://127.0.0.1:5003",
+  "api": "http://127.0.0.1:8002",
+  "startedAt": "2026-07-27T05:39:19.252Z",
+  "steps": [
+    {
+      "name": "api-login",
+      "ok": true,
+      "detail": "role=student"
+    },
+    {
+      "name": "hub-title",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "career-nav-resume-lab",
+      "ok": true,
+      "detail": "nav=1 text=3"
+    },
+    {
+      "name": "no-reactive-resume-hub",
+      "ok": true,
+      "detail": "count=0"
+    },
+    {
+      "name": "connector-panel",
+      "ok": true,
+      "detail": "count=10"
+    },
+    {
+      "name": "builder-shell-title",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "iframe-present",
+      "ok": true,
+      "detail": "iframes=1"
+    },
+    {
+      "name": "iframe-embed-params",
+      "ok": true,
+      "detail": "src=http://localhost:3001/dashboard?embed=codequest&parentOrigin=http%3A%2F%2F127.0.0.1%3A5003"
+    },
+    {
+      "name": "host-frame-state",
+      "ok": true,
+      "detail": "ready-or-loaded"
+    },
+    {
+      "name": "no-reactive-resume-iframe",
+      "ok": true,
+      "detail": "absent"
+    },
+    {
+      "name": "embed-marker-or-reduced-chrome",
+      "ok": true,
+      "detail": "banners=0 markers=0"
+    },
+    {
+      "name": "upload-sample-pdf",
+      "ok": false,
+      "detail": "no upload control found"
+    },
+    {
+      "name": "jd-ui",
+      "ok": false,
+      "detail": "fields=0 labels=0"
+    },
+    {
+      "name": "cover-letter-ui",
+      "ok": false,
+      "detail": "count=0"
+    }
+  ],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "networkFailures": [
+    {
+      "status": 404,
+      "url": "http://127.0.0.1:5003/_spark/loaded"
+    },
+    {
+      "status": 404,
+      "url": "http://127.0.0.1:5003/_spark/loaded"
+    }
+  ],
+  "pageErrors": [],
+  "checks": {
+    "accessRole": "student",
+    "cqShellHubVisible": true,
+    "careerNavPresent": true,
+    "noReactiveResumeHub": true,
+    "connectorPanelVisible": true,
+    "cqShellBuilderVisible": true,
+    "rmIframeInBody": true,
+    "embedParams": {
+      "ok": true,
+      "src": "http://localhost:3001/dashboard?embed=codequest&parentOrigin=http%3A%2F%2F127.0.0.1%3A5003"
+    },
+    "hostFrameState": "ready-or-loaded",
+    "noReactiveResumeIframe": true,
+    "iframeChrome": {
+      "banners": 0,
+      "embedMarkers": 0,
+      "bodySnippet": "Loading Resume Lab…\nSETTINGS\n+\nINITIALIZE MASTER RESUME\n\n// Initialize Sequence\n\nCREATE RESUME"
+    },
+    "samplePdfPresent": true,
+    "uploadAttempted": false,
+    "jdUiPresent": false,
+    "coverLetterUiPresent": false,
+    "success": false
+  },
+  "finishedAt": "2026-07-27T05:39:31.022Z"
+}
