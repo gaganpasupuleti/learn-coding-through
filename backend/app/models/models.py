@@ -360,6 +360,82 @@ class AdminActivityLog(Base):
     target_user = relationship("User", foreign_keys=[target_user_id], back_populates="targeted_admin_actions")
 
 
+class AdminImportJob(Base):
+    """Reusable preview/commit audit for faculty quiz/batch/student imports."""
+
+    __tablename__ = "admin_import_jobs"
+    __table_args__ = (
+        Index("ix_admin_import_jobs_kind_created", "kind", "created_at"),
+        Index("ix_admin_import_jobs_preview_token", "preview_token"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(64), nullable=False)
+    phase: Mapped[str] = mapped_column(String(16), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    source_filename: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    checksum: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    preview_token: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    uploaded_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    inserted_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    updated_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    skipped_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    rejected_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    archived_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    deleted_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    preview_job_id: Mapped[int | None] = mapped_column(
+        ForeignKey("admin_import_jobs.id", ondelete="SET NULL"), nullable=True
+    )
+    error_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+
+    uploaded_by = relationship("User", foreign_keys=[uploaded_by_user_id])
+    rows = relationship("AdminImportRow", back_populates="job", cascade="all,delete-orphan")
+
+
+class AdminImportRow(Base):
+    __tablename__ = "admin_import_rows"
+    __table_args__ = (Index("ix_admin_import_rows_job_row", "job_id", "row_number"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    job_id: Mapped[int] = mapped_column(
+        ForeignKey("admin_import_jobs.id", ondelete="CASCADE"), nullable=False
+    )
+    row_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    row_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    raw_reference: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    entity_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+
+    job = relationship("AdminImportJob", back_populates="rows")
+
+
+class StudentTag(Base):
+    __tablename__ = "student_tags"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(80), unique=True, nullable=False, index=True)
+    label: Mapped[str] = mapped_column(String(120), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+
+    links = relationship("StudentTagLink", back_populates="tag", cascade="all,delete-orphan")
+
+
+class StudentTagLink(Base):
+    __tablename__ = "student_tag_links"
+    __table_args__ = (UniqueConstraint("user_id", "tag_id", name="uq_student_tag_links_user_tag"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    tag_id: Mapped[int] = mapped_column(ForeignKey("student_tags.id", ondelete="CASCADE"), nullable=False)
+
+    user = relationship("User")
+    tag = relationship("StudentTag", back_populates="links")
+
+
 class LearningBatch(Base):
     __tablename__ = "learning_batches"
     __table_args__ = (
@@ -368,6 +444,7 @@ class LearningBatch(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    batch_code: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(180), nullable=False)
     track: Mapped[str] = mapped_column(String(180), nullable=False)
     days: Mapped[str] = mapped_column(String(80), nullable=False)
@@ -375,14 +452,21 @@ class LearningBatch(Base):
     mode: Mapped[BatchMode] = mapped_column(SqlEnum(BatchMode), default=BatchMode.ONLINE, nullable=False)
     mentor_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
+    end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     seats_total: Mapped[int] = mapped_column(Integer, default=30, nullable=False)
     seats_filled: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    cohort_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
+    )
 
     mentor = relationship("User", foreign_keys=[mentor_user_id])
     enrollments = relationship("BatchEnrollment", back_populates="batch", cascade="all,delete-orphan")
     jobs = relationship("JobPost", back_populates="eligible_batch")
     sessions = relationship("ClassSession", back_populates="batch", cascade="all,delete-orphan")
+    quiz_assignments = relationship("QuizAssignment", back_populates="batch")
 
 
 class ClassSession(Base):
@@ -420,15 +504,23 @@ class BatchEnrollment(Base):
     batch_id: Mapped[int] = mapped_column(ForeignKey("learning_batches.id"), nullable=False)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     enrollment_role: Mapped[EnrollmentRole] = mapped_column(SqlEnum(EnrollmentRole), default=EnrollmentRole.STUDENT, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="active", nullable=False)
     attendance_pct: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     college_info: Mapped[str | None] = mapped_column(String(255), nullable=True)
     year_or_grad: Mapped[str | None] = mapped_column(String(80), nullable=True)
     project_title: Mapped[str | None] = mapped_column(String(255), nullable=True)
     project_status: Mapped[ProjectWorkStatus] = mapped_column(SqlEnum(ProjectWorkStatus), default=ProjectWorkStatus.NOT_STARTED, nullable=False)
+    source_import_job_id: Mapped[int | None] = mapped_column(
+        ForeignKey("admin_import_jobs.id", ondelete="SET NULL"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
+    )
 
     batch = relationship("LearningBatch", back_populates="enrollments")
     user = relationship("User")
+    source_import_job = relationship("AdminImportJob", foreign_keys=[source_import_job_id])
 
 
 class JobPost(Base):
@@ -688,6 +780,18 @@ class QuizCatalog(Base):
     description: Mapped[str] = mapped_column(Text, nullable=False)
     difficulty: Mapped[str] = mapped_column(String(50), default="beginner", nullable=False)
     estimated_time: Mapped[str] = mapped_column(String(80), nullable=False)
+    subject: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    topic: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    duration_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    pass_percentage: Mapped[int] = mapped_column(Integer, default=70, nullable=False)
+    attempts_allowed: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    shuffle_questions: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="draft", nullable=False)
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
+    )
 
     questions = relationship(
         "QuizCatalogQuestion",
@@ -695,13 +799,18 @@ class QuizCatalog(Base):
         cascade="all,delete-orphan",
         order_by="QuizCatalogQuestion.order",
     )
+    assignments = relationship("QuizAssignment", back_populates="quiz")
 
 
 class QuizCatalogQuestion(Base):
     __tablename__ = "quiz_catalog_questions"
+    __table_args__ = (
+        UniqueConstraint("quiz_id", "question_code", name="uq_quiz_catalog_questions_quiz_code"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     quiz_id: Mapped[int] = mapped_column(ForeignKey("quiz_catalog.id"), nullable=False, index=True)
+    question_code: Mapped[str | None] = mapped_column(String(80), nullable=True)
     order: Mapped[int] = mapped_column(Integer, nullable=False)
     question_type: Mapped[str] = mapped_column(String(30), nullable=False)   # multiple-choice | true-false | code-completion | code-output
     title: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -718,8 +827,51 @@ class QuizCatalogQuestion(Base):
     code_snippet: Mapped[str | None] = mapped_column(Text, nullable=True)
     language: Mapped[str | None] = mapped_column(String(50), nullable=True)
     explanation: Mapped[str] = mapped_column(Text, nullable=False)
+    marks: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    topic: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    difficulty: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
+    )
 
     quiz = relationship("QuizCatalog", back_populates="questions")
+
+
+class QuizAssignment(Base):
+    __tablename__ = "quiz_assignments"
+    __table_args__ = (
+        Index("ix_quiz_assignments_batch_status", "batch_id", "status"),
+        Index("ix_quiz_assignments_quiz_status", "quiz_id", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    assignment_code: Mapped[str] = mapped_column(String(80), unique=True, nullable=False, index=True)
+    quiz_id: Mapped[int] = mapped_column(
+        ForeignKey("quiz_catalog.id", ondelete="RESTRICT"), nullable=False
+    )
+    batch_id: Mapped[int] = mapped_column(
+        ForeignKey("learning_batches.id", ondelete="RESTRICT"), nullable=False
+    )
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    available_from: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    due_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    attempts_allowed: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    pass_percentage: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    shuffle_questions: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    shuffle_options: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="draft", nullable=False)
+    instructions: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
+    )
+
+    quiz = relationship("QuizCatalog", back_populates="assignments")
+    batch = relationship("LearningBatch", back_populates="quiz_assignments")
+    created_by = relationship("User", foreign_keys=[created_by_user_id])
+    attempts = relationship("QuizCatalogAttempt", back_populates="assignment")
 
 
 class QuizCatalogAttempt(Base):
@@ -727,7 +879,12 @@ class QuizCatalogAttempt(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
-    quiz_id: Mapped[int] = mapped_column(ForeignKey("quiz_catalog.id"), nullable=False, index=True)
+    quiz_id: Mapped[int] = mapped_column(
+        ForeignKey("quiz_catalog.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    assignment_id: Mapped[int | None] = mapped_column(
+        ForeignKey("quiz_assignments.id", ondelete="RESTRICT"), nullable=True, index=True
+    )
     quiz_slug: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
     score: Mapped[int | None] = mapped_column(Integer, nullable=True)
     passed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
@@ -739,6 +896,8 @@ class QuizCatalogAttempt(Base):
     status: Mapped[str] = mapped_column(String(20), default="in_progress", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    assignment = relationship("QuizAssignment", back_populates="attempts")
 
 
 class ProjectCatalog(Base):
