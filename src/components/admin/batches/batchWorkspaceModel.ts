@@ -9,13 +9,14 @@ export function filterBatches(batches: AdminBatch[], query: string): AdminBatch[
   if (!q) return batches
   return batches.filter((batch) => {
     const haystack = [
-      String(batch.id),
+      batch.batch_code ?? '',
       batch.name,
       batch.track,
       batch.days,
       batch.time_ist,
       batch.mode,
       batch.mentor_name ?? '',
+      batch.cohort_name ?? '',
       batch.start_date,
     ]
       .join(' ')
@@ -24,8 +25,11 @@ export function filterBatches(batches: AdminBatch[], query: string): AdminBatch[
   })
 }
 
-export function formatBatchCode(batch: Pick<AdminBatch, 'id' | 'name'>): string {
-  return `#${batch.id}`
+/** Faculty-facing key — prefer batch_code; never require numeric id. */
+export function formatBatchCode(batch: Pick<AdminBatch, 'id' | 'name' | 'batch_code'>): string {
+  const code = batch.batch_code?.trim()
+  if (code) return code
+  return batch.name?.trim() || '—'
 }
 
 export function formatSeatSummary(batch: Pick<AdminBatch, 'seats_filled' | 'seats_total'>): string {
@@ -57,7 +61,7 @@ export type BatchDetailField = {
 
 export function batchDetailFields(batch: AdminBatch): BatchDetailField[] {
   return [
-    { key: 'code', label: 'Batch ID', value: formatBatchCode(batch) },
+    { key: 'code', label: 'Batch code', value: formatBatchCode(batch) },
     { key: 'name', label: 'Name', value: batch.name },
     { key: 'track', label: 'Track', value: batch.track || '—' },
     { key: 'mentor', label: 'Mentor', value: batch.mentor_name?.trim() || '—' },

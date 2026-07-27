@@ -1,17 +1,28 @@
-# Students — hidden capabilities
+# Students — capability notes (Phase 31b Agent F)
 
-## Bulk Upload tab — HIDDEN
+## Bulk Upload tab — ENABLED
 
-`POST /api/v1/admin/students/import-preview` and `import-commit` are **not implemented** on the backend (see capability matrix). Do not expose a Bulk Upload UI or fake client-side CSV persistence.
+Uses Agent D APIs:
 
-## Groups / tags — HIDDEN
+- `POST /api/v1/admin/students/import/preview`
+- `POST /api/v1/admin/students/import/commit` (**super_admin**)
 
-No admin courses/tags/groups APIs or durable membership store. Free-text `cohort_name` / `batch_name` on the user record remain the only assignable fields.
+Template is generated client-side to match the Student_Batch_Upload columns (no dedicated template endpoint in D).
+
+## Tags — persisted via import only
+
+- CSV `student_tags` and directory **Add tags** go through student import upsert (server `student_tags` / `student_tag_links`).
+- **No localStorage tags.**
+- **Remove tags** is not supported by the import upsert (add-only). UI surfaces that honestly until a tag DELETE/sync API exists.
+
+## Assign batch — enrollment via import
+
+Directory **Assign batch** previews/commits a Student_Batch_Upload UPDATE with `batch_code` so enrollments are written. Activate/deactivate still use `PATCH /students/{id}`.
 
 ## Workflow board / drag-and-drop — REMOVED
 
-Stage is a **derived status** (`resolveStudentWorkflowStage` + optional local override history) shown as a table column and filter only. No Kanban UI and no drag-and-drop. Manual stage overrides are not treated as server truth.
+Stage remains a derived status column/filter only. No Kanban and no drag-and-drop.
 
-## Manual assignment scope
+## Import history
 
-Bulk/manual assignment patches `batch_name` / `cohort_name` / `is_active` via `PATCH /api/v1/admin/students/{id}` only. This does **not** create `BatchEnrollment` rows (enrollment write APIs are missing).
+Shows persisted import commits only (admin activity rows for `student_import_commit` with `job=` ids). Preview-only jobs are not listed.

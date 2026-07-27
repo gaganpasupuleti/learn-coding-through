@@ -1,20 +1,26 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
+export type BatchOption = {
+  code: string
+  name: string
+}
+
 type StudentBulkBarProps = {
   selectedCount: number
   busy: boolean
-  batchOptions: string[]
+  batchOptions: BatchOption[]
   batchQuery: string
   onBatchQueryChange: (value: string) => void
-  selectedBatch: string
-  onSelectedBatchChange: (value: string) => void
-  cohortValue: string
-  onCohortValueChange: (value: string) => void
+  selectedBatchCode: string
+  onSelectedBatchCodeChange: (value: string) => void
+  tagValue: string
+  onTagValueChange: (value: string) => void
   onActivate: () => void
   onDeactivate: () => void
   onAssignBatch: () => void
-  onAssignCohort: () => void
+  onAddTags: () => void
+  onRemoveTags: () => void
   onClearSelection: () => void
 }
 
@@ -24,19 +30,22 @@ export function StudentBulkBar({
   batchOptions,
   batchQuery,
   onBatchQueryChange,
-  selectedBatch,
-  onSelectedBatchChange,
-  cohortValue,
-  onCohortValueChange,
+  selectedBatchCode,
+  onSelectedBatchCodeChange,
+  tagValue,
+  onTagValueChange,
   onActivate,
   onDeactivate,
   onAssignBatch,
-  onAssignCohort,
+  onAddTags,
+  onRemoveTags,
   onClearSelection,
 }: StudentBulkBarProps) {
-  const filteredBatches = batchOptions.filter((name) =>
-    name.toLowerCase().includes(batchQuery.trim().toLowerCase()),
-  )
+  const q = batchQuery.trim().toLowerCase()
+  const filteredBatches = batchOptions.filter((batch) => {
+    if (!q) return true
+    return batch.code.toLowerCase().includes(q) || batch.name.toLowerCase().includes(q)
+  })
 
   if (selectedCount === 0) return null
 
@@ -76,25 +85,27 @@ export function StudentBulkBar({
           <Input
             value={batchQuery}
             onChange={(event) => onBatchQueryChange(event.target.value)}
-            placeholder="Search batches…"
+            placeholder="Search batch_code…"
             className="h-8 text-xs"
             list="student-bulk-batch-options"
           />
           <datalist id="student-bulk-batch-options">
-            {filteredBatches.map((name) => (
-              <option key={name} value={name} />
+            {filteredBatches.map((batch) => (
+              <option key={batch.code} value={batch.code}>
+                {batch.name}
+              </option>
             ))}
           </datalist>
           <select
             className="h-8 rounded-md border border-input bg-background px-2 text-xs"
-            value={selectedBatch}
-            onChange={(event) => onSelectedBatchChange(event.target.value)}
-            aria-label="Batch to assign"
+            value={selectedBatchCode}
+            onChange={(event) => onSelectedBatchCodeChange(event.target.value)}
+            aria-label="Batch code to assign"
           >
-            <option value="">Choose batch…</option>
-            {filteredBatches.map((name) => (
-              <option key={name} value={name}>
-                {name}
+            <option value="">Choose batch_code…</option>
+            {filteredBatches.map((batch) => (
+              <option key={batch.code} value={batch.code}>
+                {batch.code} — {batch.name}
               </option>
             ))}
           </select>
@@ -103,33 +114,47 @@ export function StudentBulkBar({
             size="sm"
             variant="secondary"
             className="h-8 text-xs"
-            disabled={busy || !selectedBatch}
+            disabled={busy || !selectedBatchCode}
             onClick={onAssignBatch}
           >
             Assign batch
           </Button>
         </div>
 
-        <div className="flex min-w-[10rem] flex-1 flex-col gap-1">
+        <div className="flex min-w-[12rem] flex-1 flex-col gap-1">
           <label className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-            Assign cohort
+            Tags (persisted)
           </label>
           <Input
-            value={cohortValue}
-            onChange={(event) => onCohortValueChange(event.target.value)}
-            placeholder="Cohort name"
+            value={tagValue}
+            onChange={(event) => onTagValueChange(event.target.value)}
+            placeholder="tag-a, tag-b"
             className="h-8 text-xs"
+            aria-label="Student tags"
           />
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            className="h-8 text-xs"
-            disabled={busy || !cohortValue.trim()}
-            onClick={onAssignCohort}
-          >
-            Assign cohort
-          </Button>
+          <div className="flex flex-wrap gap-1">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              className="h-8 text-xs"
+              disabled={busy || !tagValue.trim()}
+              onClick={onAddTags}
+            >
+              Add tags
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-8 text-xs"
+              disabled={busy || !tagValue.trim()}
+              onClick={onRemoveTags}
+              title="Import upsert adds tags only; removal needs a dedicated tag API."
+            >
+              Remove tags
+            </Button>
+          </div>
         </div>
       </div>
     </div>

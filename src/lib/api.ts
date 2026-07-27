@@ -321,15 +321,21 @@ export interface AdminPieSlice {
 
 export interface AdminBatch {
   id: number
+  batch_code?: string
   name: string
   track: string
   days: string
   time_ist: string
   mode: string
   mentor_name: string | null
+  mentor_email?: string | null
   start_date: string
+  end_date?: string | null
   seats_total: number
   seats_filled: number
+  enrollment_count?: number
+  is_active?: boolean
+  cohort_name?: string | null
 }
 
 export interface AdminClassStudent {

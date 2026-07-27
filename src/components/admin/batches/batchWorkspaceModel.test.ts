@@ -15,6 +15,7 @@ import {
 const sampleBatches: AdminBatch[] = [
   {
     id: 12,
+    batch_code: 'cq-cohort-alpha',
     name: 'Cohort Alpha',
     track: 'Full Stack',
     days: 'Mon Wed',
@@ -27,6 +28,7 @@ const sampleBatches: AdminBatch[] = [
   },
   {
     id: 44,
+    batch_code: 'cq-evening-ds',
     name: 'Evening DS',
     track: 'Data Science',
     days: 'Tue Thu',
@@ -40,18 +42,20 @@ const sampleBatches: AdminBatch[] = [
 ]
 
 describe('batchWorkspaceModel', () => {
-  it('filters by id, name, track, mentor, mode, and cadence — not invented groups', () => {
-    expect(filterBatches(sampleBatches, '12').map((b) => b.id)).toEqual([12])
-    expect(filterBatches(sampleBatches, 'data').map((b) => b.id)).toEqual([44])
-    expect(filterBatches(sampleBatches, 'ada').map((b) => b.id)).toEqual([12])
-    expect(filterBatches(sampleBatches, 'hybrid').map((b) => b.id)).toEqual([44])
-    expect(filterBatches(sampleBatches, 'mon').map((b) => b.id)).toEqual([12])
+  it('filters by batch_code, name, track, mentor, mode, and cadence — not numeric id', () => {
+    expect(filterBatches(sampleBatches, 'cq-cohort').map((b) => b.batch_code)).toEqual(['cq-cohort-alpha'])
+    expect(filterBatches(sampleBatches, '12')).toHaveLength(0)
+    expect(filterBatches(sampleBatches, 'data').map((b) => b.batch_code)).toEqual(['cq-evening-ds'])
+    expect(filterBatches(sampleBatches, 'ada').map((b) => b.batch_code)).toEqual(['cq-cohort-alpha'])
+    expect(filterBatches(sampleBatches, 'hybrid').map((b) => b.batch_code)).toEqual(['cq-evening-ds'])
+    expect(filterBatches(sampleBatches, 'mon').map((b) => b.batch_code)).toEqual(['cq-cohort-alpha'])
     expect(filterBatches(sampleBatches, '')).toHaveLength(2)
     expect(filterBatches(sampleBatches, 'groups')).toHaveLength(0)
   })
 
-  it('formats batch id as the stable code, seats, and standing cadence', () => {
-    expect(formatBatchCode(sampleBatches[0])).toBe('#12')
+  it('formats batch_code for faculty, seats, and standing cadence', () => {
+    expect(formatBatchCode(sampleBatches[0])).toBe('cq-cohort-alpha')
+    expect(formatBatchCode({ id: 9, name: 'Fallback', batch_code: '' })).toBe('Fallback')
     expect(formatSeatSummary(sampleBatches[0])).toBe('8/30 seats')
     expect(formatStandingCadence(sampleBatches[0])).toBe('Mon Wed · 19:00')
   })
@@ -90,7 +94,7 @@ describe('batchWorkspaceModel', () => {
     expect(rosterCount(sampleBatches[0], null)).toBe(8)
   })
 
-  it('exposes faculty-facing detail fields without schedule or groups claims', () => {
+  it('exposes faculty-facing detail fields with batch_code, without schedule or groups claims', () => {
     const fields = batchDetailFields(sampleBatches[0])
     expect(fields.map((f) => f.key)).toEqual([
       'code',
@@ -102,6 +106,8 @@ describe('batchWorkspaceModel', () => {
       'start',
       'seats',
     ])
+    expect(fields.find((f) => f.key === 'code')?.label).toBe('Batch code')
+    expect(fields.find((f) => f.key === 'code')?.value).toBe('cq-cohort-alpha')
     expect(fields.find((f) => f.key === 'mentor')?.value).toBe('Ada Mentor')
     expect(fields.some((f) => /group/i.test(f.label))).toBe(false)
     expect(SCHEDULE_FOLLOW_UP_NOTE.toLowerCase()).toContain('not wired')
