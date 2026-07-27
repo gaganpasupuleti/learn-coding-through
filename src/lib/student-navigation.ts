@@ -129,7 +129,7 @@ export const STUDENT_DEEP_LINK_ALIASES: Record<string, StudentNavPage> = {
  * Exported so App can flip APPLY_STUDENT_HUB_REDIRECT when G wires it.
  */
 export const STUDENT_HUB_REDIRECT_TARGET = 'progress' as const
-export const APPLY_STUDENT_HUB_REDIRECT = false
+export const APPLY_STUDENT_HUB_REDIRECT = true
 
 /** Nested destinations highlight a parent primary item. */
 const ACTIVE_PARENT: Partial<Record<StudentNavPage, StudentNavPage>> = {

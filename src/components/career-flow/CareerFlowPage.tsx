@@ -77,22 +77,22 @@ export function CareerFlowPage() {
     : 'locked'
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="max-w-screen-xl mx-auto px-4 md:px-6 py-6 md:py-8 space-y-6">
+    <div className="min-h-full min-w-0 flex-1 bg-[#F4F5F7] text-[#111827]">
+      <div className="mx-auto w-full min-w-0 max-w-[1440px] box-border space-y-3 px-3 py-3 sm:px-4 sm:py-4 md:px-5">
 
         {/* ── Page header ── */}
         <header className="space-y-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900">
-              Career Flow Roadmap
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-[20px] font-semibold tracking-normal text-[#111827] sm:text-[22px]">
+              Career Map
             </h1>
-            <span className="text-xs font-bold uppercase tracking-widest border border-indigo-200 text-indigo-600 bg-indigo-50 rounded px-2 py-0.5">
-              Beta
+            <span className="inline-flex items-center rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-800">
+              Local progress
             </span>
           </div>
-          <p className="text-sm text-slate-500 max-w-2xl leading-relaxed">
-            Choose your data career path and follow a structured journey through every stage —
-            skills, projects, quizzes, and interview prep — until you're job-ready.
+          <p className="max-w-2xl text-[13px] leading-snug text-[#4B5563]">
+            Choose a data career path and follow stages on this device. Statuses are stored in
+            localStorage — not synced to the server yet.
           </p>
         </header>
 

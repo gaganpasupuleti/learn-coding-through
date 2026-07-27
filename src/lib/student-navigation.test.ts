@@ -69,7 +69,7 @@ describe('student navigation registry (Phase 32 freeze)', () => {
     expect(isStudentNavItemActive('assignments', 'quiz')).toBe(false)
   })
 
-  it('highlights Progress while Hub remains reachable (pre-G redirect)', () => {
+  it('highlights Progress for Hub (redirect target)', () => {
     expect(getActiveStudentNavPage('hub')).toBe('progress')
     expect(isStudentNavItemActive('progress', 'hub')).toBe(true)
   })
@@ -88,9 +88,9 @@ describe('student navigation registry (Phase 32 freeze)', () => {
     expect(resolveStudentDeepLink('not-a-page')).toBeNull()
   })
 
-  it('keeps Hub deep-link stub off until Agent G flips the flag', () => {
-    expect(APPLY_STUDENT_HUB_REDIRECT).toBe(false)
+  it('redirects Hub deep-links to Progress when APPLY_STUDENT_HUB_REDIRECT is on', () => {
+    expect(APPLY_STUDENT_HUB_REDIRECT).toBe(true)
     expect(STUDENT_HUB_REDIRECT_TARGET).toBe('progress')
-    expect(resolveStudentDeepLink('hub')).toBe('hub')
+    expect(resolveStudentDeepLink('hub')).toBe('progress')
   })
 })

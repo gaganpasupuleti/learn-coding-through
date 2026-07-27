@@ -23,6 +23,8 @@ import { StudentShell } from '@/components/shells/StudentShell'
 import { AssessmentGuard } from '@/components/assessment/AssessmentGuard'
 
 import {
+  APPLY_STUDENT_HUB_REDIRECT,
+  STUDENT_HUB_REDIRECT_TARGET,
   resolveStudentDeepLink,
   resolveStudentShellPage,
 } from '@/lib/student-navigation'
@@ -430,6 +432,13 @@ function App() {
 
     }
 
+    if (page === 'hub' && APPLY_STUDENT_HUB_REDIRECT) {
+      setStudentPage(STUDENT_HUB_REDIRECT_TARGET)
+      setSelectedProjectId(null)
+      syncPracticePath(STUDENT_HUB_REDIRECT_TARGET)
+      return
+    }
+
     setStudentPage(page)
 
     setSelectedProjectId(null)
@@ -692,11 +701,11 @@ function App() {
 
 
 
-        {studentPage === 'hub' && (
-
+        {studentPage === 'hub' && !APPLY_STUDENT_HUB_REDIRECT && (
           <StudentHubPage onOpenJobBoard={() => handleStudentNavigate('jobspy')} />
-
         )}
+
+        {/* Hub → Progress redirect is applied in deep-link + handleStudentNavigate when APPLY_STUDENT_HUB_REDIRECT. */}
 
 
 
