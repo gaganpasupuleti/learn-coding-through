@@ -22,6 +22,11 @@ import { StudentShell } from '@/components/shells/StudentShell'
 
 import { AssessmentGuard } from '@/components/assessment/AssessmentGuard'
 
+import {
+  resolveStudentDeepLink,
+  resolveStudentShellPage,
+} from '@/lib/student-navigation'
+
 import { FlowRoadmapPage } from '@/components/pages/FlowRoadmapPage'
 
 import { StudentDashboardPage } from '@/components/pages/StudentDashboardPage'
@@ -373,32 +378,12 @@ function App() {
     if (rawPage === 'login') {
       setUnauthView('login')
     }
-    if (rawPage === 'landing') {
-      setStudentPage('dashboard')
-      return
-    }
-    if (rawPage === 'course-player') {
-      setStudentPage('study-materials')
-      return
-    }
-    if (rawPage === 'learning-planner') {
-      setStudentPage('calendar')
-      return
-    }
-    const pageParam = rawPage as StudentPage | null
 
-  const DEEP_LINK_PAGES: StudentPage[] = [
-    'dashboard', 'calendar', 'progress', 'projects', 'hub',
-    'quiz', 'flow-roadmap', 'jobspy', 'live-classes', 'practice-studio', 'study-materials',
-    'assignments', 'roadmapper', 'resume', 'resume-builder', 'settings',
-    'practice-code', 'practice-sql', 'practice-typing', 'practice-powerbi',
-  ]
-
-    if (pageParam && DEEP_LINK_PAGES.includes(pageParam)) {
-      setStudentPage(pageParam)
-
+    // Frozen allowlist + aliases; Hub→Progress gated by APPLY_STUDENT_HUB_REDIRECT (Agent G).
+    const deepLink = resolveStudentDeepLink(rawPage)
+    if (deepLink) {
+      setStudentPage(deepLink)
       return
-
     }
 
     const page = PRACTICE_PATH_TO_PAGE[window.location.pathname]
@@ -662,13 +647,7 @@ function App() {
 
       <StudentShell
 
-        currentPage={
-          studentPage === 'learning'
-            ? 'projects'
-            : studentPage === 'resume-builder'
-              ? 'resume'
-              : studentPage
-        }
+        currentPage={resolveStudentShellPage(studentPage)}
 
         contentMode={studentPage === 'resume-builder' ? 'fill' : 'scroll'}
 
