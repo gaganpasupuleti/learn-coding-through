@@ -263,26 +263,28 @@ export function QuestionsTab({ quizCode, onQuizLoaded }: QuestionsTabProps) {
                       {question.explanation}
                     </p>
                   </div>
-                  <div className="flex shrink-0 gap-1">
+                  <div className="flex shrink-0 flex-wrap gap-1">
                     <Button
                       type="button"
                       size="sm"
-                      variant="ghost"
-                      className="h-7 px-1.5"
+                      variant="outline"
+                      className="h-7 px-2 text-[10px]"
                       title="Duplicate"
                       onClick={() => void handleDuplicate(question)}
                     >
-                      <Copy size={14} />
+                      <Copy size={12} className="mr-1" />
+                      Duplicate
                     </Button>
                     <Button
                       type="button"
                       size="sm"
-                      variant="ghost"
-                      className="h-7 px-1.5 text-red-700"
+                      variant="outline"
+                      className="h-7 px-2 text-[10px] text-red-700"
                       title="Delete"
                       onClick={() => void handleDelete(question)}
                     >
-                      <Trash size={14} />
+                      <Trash size={12} className="mr-1" />
+                      Delete
                     </Button>
                   </div>
                 </div>

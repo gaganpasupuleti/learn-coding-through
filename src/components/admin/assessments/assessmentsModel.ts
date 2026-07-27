@@ -185,3 +185,32 @@ export function facultyApiMessage(error: unknown, fallback = 'Something went wro
   }
   return fallback
 }
+
+export type AssessmentRowErrorLike = {
+  row?: number | null
+  detail?: string | null
+  message?: string | null
+}
+
+export function assessmentRowErrorsToCsv(errors: AssessmentRowErrorLike[]): string {
+  const lines = ['row,detail']
+  for (const err of errors) {
+    const detail = String(err.detail ?? err.message ?? '').replace(/"/g, '""')
+    const row = err.row == null ? '' : String(err.row)
+    lines.push(`${row},"${detail}"`)
+  }
+  return `${lines.join('\n')}\n`
+}
+
+export function downloadAssessmentRowErrors(
+  errors: AssessmentRowErrorLike[],
+  filename: string,
+): void {
+  const blob = new Blob([assessmentRowErrorsToCsv(errors)], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  anchor.click()
+  URL.revokeObjectURL(url)
+}

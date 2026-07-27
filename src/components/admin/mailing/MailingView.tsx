@@ -21,15 +21,24 @@ import { cn } from '@/lib/utils'
 
 import { useAdminWorkspaceContext } from '../AdminWorkspaceContext'
 import {
+  adminCountClass,
+  adminPageSubtitleClass,
+  adminPageTitleClass,
   adminPaneCardClass,
   adminPaneHeaderClass,
   adminPaneScrollBodyClass,
+  adminPreviewPanelClass,
   adminSectionRootClass,
+  adminSuccessPanelClass,
   adminToolbarClass,
 } from '../views/dashboardPolish'
 import {
   EMAIL_MAX_JOBS_OPTIONS,
+  LIVE_SEND_CONFIRM_WORD,
   MAILING_COPY,
+  canAttemptLiveSend,
+  liveSendBlockReason,
+  liveSendConfirmPrompt,
   shouldPromptForMailKey,
 } from './mailingModel'
 
@@ -57,6 +66,7 @@ export function MailingView() {
   const [emailPreview, setEmailPreview] = useState<EmailPreviewResponse | null>(null)
   const [emailResult, setEmailResult] = useState<SendDigestResponse | null>(null)
   const [emailLoading, setEmailLoading] = useState<string | null>(null)
+  const [liveConfirmText, setLiveConfirmText] = useState('')
 
   const loadStudents = useCallback(async () => {
     const authToken = token.trim()
@@ -159,6 +169,7 @@ export function MailingView() {
     try {
       const res = await jobspyApi.emailPreview(buildEmailBody(), key)
       setEmailPreview(res)
+      setLiveConfirmText('')
       toast.success(`Preview ready — ${res.jobCount} job(s)`)
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Preview failed')
@@ -209,13 +220,22 @@ export function MailingView() {
     }
   }
 
+  const liveGate = {
+    selectedCount,
+    hasPreview: Boolean(emailPreview),
+    confirmText: liveConfirmText,
+  }
+  const liveSendReady = canAttemptLiveSend(liveGate)
+  const liveSendBlocked = liveSendBlockReason(liveGate)
+
   const runLiveSend = async () => {
     const key = requireMailKey()
     if (!key) return
-    if (selectedCount === 0) {
-      toast.error('Select at least one student')
+    if (!liveSendReady) {
+      toast.error(liveSendBlocked ?? 'Live send is gated.')
       return
     }
+    if (!window.confirm(liveSendConfirmPrompt(selectedCount))) return
     setEmailLoading('live')
     setEmailResult(null)
     try {
@@ -224,6 +244,7 @@ export function MailingView() {
         key,
       )
       setEmailResult(res)
+      setLiveConfirmText('')
       toast.success(res.message)
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Live send failed')
@@ -237,9 +258,9 @@ export function MailingView() {
   return (
     <div className={adminSectionRootClass}>
       <div className={adminToolbarClass}>
-        <div>
-          <h2 className="text-sm font-semibold text-slate-900">{MAILING_COPY.title}</h2>
-          <p className="text-[11px] text-muted-foreground">{MAILING_COPY.description}</p>
+        <div className="min-w-0">
+          <h2 className={adminPageTitleClass}>{MAILING_COPY.title}</h2>
+          <p className={adminPageSubtitleClass}>{MAILING_COPY.description}</p>
         </div>
         <Button
           type="button"
@@ -258,15 +279,15 @@ export function MailingView() {
         <Card className={cn(adminPaneCardClass, 'min-h-0 p-0 xl:col-span-3')}>
           <div className={adminPaneHeaderClass}>{MAILING_COPY.composeHeading}</div>
           <div className={cn(adminPaneScrollBodyClass, 'space-y-4')}>
-            <section className="space-y-4 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 shadow-sm">
+            <section className="space-y-4 rounded-[8px] border border-[#E5E7EB] bg-white p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <Mail className="h-4 w-4 text-indigo-700" />
-                <h3 className="text-xs font-semibold text-indigo-950">Digest content</h3>
+                <Mail className="h-4 w-4 text-[#2563EB]" />
+                <h3 className="text-xs font-semibold text-[#111827]">Digest content</h3>
                 <Badge variant="secondary" className="text-[10px]">
                   India · active jobs
                 </Badge>
               </div>
-              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+              <div className="flex items-start gap-2 rounded-[8px] border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{MAILING_COPY.liveSendWarning}</span>
               </div>
@@ -314,7 +335,7 @@ export function MailingView() {
                   </Label>
                   <select
                     id="mailing-max-jobs"
-                    className="flex h-8 w-full rounded-md border border-input bg-white px-3 text-xs"
+                    className="flex h-8 w-full rounded-[8px] border border-[#E5E7EB] bg-white px-3 text-xs"
                     value={emailMaxJobs}
                     onChange={(e) => setEmailMaxJobs(Number(e.target.value))}
                   >
@@ -368,29 +389,47 @@ export function MailingView() {
                   ) : null}
                   Dry run ({selectedCount})
                 </Button>
+              </div>
+              <div className="space-y-2 rounded-[8px] border border-red-200/80 bg-red-50/40 p-3">
+                <Label htmlFor="mailing-live-confirm" className="text-xs text-[#111827]">
+                  Live send confirmation — type {LIVE_SEND_CONFIRM_WORD}
+                </Label>
+                <Input
+                  id="mailing-live-confirm"
+                  value={liveConfirmText}
+                  onChange={(e) => setLiveConfirmText(e.target.value)}
+                  placeholder={LIVE_SEND_CONFIRM_WORD}
+                  className="h-8 max-w-[12rem] text-xs uppercase"
+                  autoComplete="off"
+                  aria-describedby="mailing-live-gate-hint"
+                />
+                <p id="mailing-live-gate-hint" className="text-[10px] text-[#6B7280]">
+                  {liveSendBlocked ?? MAILING_COPY.liveSendGateHint}
+                </p>
                 <Button
                   type="button"
                   size="sm"
-                  className="bg-indigo-600 hover:bg-indigo-700"
-                  disabled={!!emailLoading || selectedCount === 0}
+                  className="bg-[#2563EB] hover:bg-[#1D4ED8]"
+                  disabled={!!emailLoading || !liveSendReady}
+                  title={liveSendBlocked ?? undefined}
                   onClick={() => void runLiveSend()}
                 >
                   {emailLoading === 'live' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Send to selected ({selectedCount})
+                  Live send to selected ({selectedCount})
                 </Button>
               </div>
             </section>
 
             {emailPreview && (
-              <div className="space-y-3 rounded-xl border border-indigo-100 bg-white p-4 text-xs">
+              <div className={cn(adminPreviewPanelClass, 'space-y-3 p-4 text-xs')}>
                 <p>
-                  <span className="font-medium text-slate-700">Subject:</span> {emailPreview.subject}
+                  <span className="font-medium text-[#4B5563]">Subject:</span> {emailPreview.subject}
                 </p>
-                <p className="text-muted-foreground">Jobs in digest: {emailPreview.jobCount}</p>
+                <p className="text-[#6B7280]">Jobs in digest: {emailPreview.jobCount}</p>
                 <details>
-                  <summary className="cursor-pointer font-medium text-indigo-800">HTML preview</summary>
+                  <summary className="cursor-pointer font-medium text-[#2563EB]">HTML preview</summary>
                   <div
-                    className="mt-2 max-h-64 overflow-auto rounded border border-slate-100 bg-slate-50 p-2"
+                    className="mt-2 max-h-64 overflow-auto rounded-[8px] border border-[#E5E7EB] bg-white p-2"
                     dangerouslySetInnerHTML={{ __html: emailPreview.html }}
                   />
                 </details>
@@ -398,7 +437,7 @@ export function MailingView() {
             )}
 
             {emailResult && (
-              <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-4 text-xs">
+              <div className={cn(adminSuccessPanelClass, 'space-y-1')}>
                 <p>
                   <span className="font-medium">Mode:</span> {emailResult.mode}
                 </p>
@@ -476,10 +515,8 @@ export function MailingView() {
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-[10px] text-muted-foreground">
-                <span className="font-semibold tabular-nums text-foreground">{students.length}</span>{' '}
-                active ·{' '}
-                <span className="font-semibold tabular-nums text-foreground">{selectedCount}</span>{' '}
-                selected
+                <span className={adminCountClass}>{students.length}</span> active ·{' '}
+                <span className={adminCountClass}>{selectedCount}</span> selected
               </p>
               <div className="flex gap-1">
                 <Button

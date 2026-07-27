@@ -790,6 +790,8 @@ export interface AdminBatchCreatePayload {
   mode: string
   start_date: string
   seats_total: number
+  /** Optional faculty key; server generates from name when omitted. */
+  batch_code?: string | null
 }
 
 export interface AdminBatchUpdatePayload {

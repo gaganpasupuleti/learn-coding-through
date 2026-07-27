@@ -43,6 +43,8 @@ import { type DetailMode, StudentDetailPanel } from '../students/StudentDetailPa
 import { StudentDirectoryTable } from '../students/StudentDirectoryTable'
 
 import {
+  adminPageEyebrowClass,
+  adminPageTitleClass,
   adminPaneCardClass,
   adminSectionRootClass,
   adminToolbarClass,
@@ -362,10 +364,8 @@ export function StudentsView() {
     <div className={adminSectionRootClass} data-testid="students-operations">
       <div className={adminToolbarClass}>
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-muted-foreground">
-            Learning ops
-          </p>
-          <h2 className="truncate text-sm font-semibold text-slate-900 dark:text-foreground">Students</h2>
+          <p className={adminPageEyebrowClass}>Learning ops</p>
+          <h2 className={adminPageTitleClass}>Students</h2>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 rounded-md border border-border/70 p-0.5">

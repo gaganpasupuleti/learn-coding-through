@@ -1,5 +1,15 @@
 import { cn } from '@/lib/utils'
 
+import {
+  adminPageEyebrowClass,
+  adminPageTitleClass,
+  adminTabButtonActiveClass,
+  adminTabButtonClass,
+  adminTabButtonIdleClass,
+  adminTabStripClass,
+  adminToolbarClass,
+} from '../views/dashboardPolish'
+
 import { AccessView } from './AccessView'
 import { ActivityView } from './ActivityView'
 import { FeedbackView } from './FeedbackView'
@@ -16,10 +26,16 @@ export type GovernanceViewProps = {
 export function GovernanceView({ tab, onTabChange }: GovernanceViewProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className={cn(adminToolbarClass, 'mb-2')}>
+        <div className="min-w-0">
+          <p className={adminPageEyebrowClass}>Trust &amp; oversight</p>
+          <h2 className={adminPageTitleClass}>Governance</h2>
+        </div>
+      </div>
       <div
         role="tablist"
         aria-label="Governance areas"
-        className="mb-2 flex flex-wrap gap-1 border-b border-slate-200 pb-2 dark:border-border"
+        className={cn(adminTabStripClass, 'snap-x snap-mandatory')}
       >
         {GOVERNANCE_TABS.map((item) => {
           const selected = tab === item.id
@@ -32,10 +48,8 @@ export function GovernanceView({ tab, onTabChange }: GovernanceViewProps) {
               id={`governance-tab-${item.id}`}
               onClick={() => onTabChange(item.id)}
               className={cn(
-                'rounded-md px-3 py-1.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400/50',
-                selected
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:bg-card dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground',
+                adminTabButtonClass,
+                selected ? adminTabButtonActiveClass : adminTabButtonIdleClass,
               )}
             >
               {item.label}

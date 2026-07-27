@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatDateTimeISTShort } from '@/lib/formatDateTimeIST'
+import { cn } from '@/lib/utils'
 import {
   exportJobsCsv,
   getJobSpyAdminKey,
@@ -38,6 +39,13 @@ import {
   resolveJobsManagementTabs,
   type JobsManagementTabId,
 } from './jobsManagementModel'
+import {
+  adminPageEyebrowClass,
+  adminPageSubtitleClass,
+  adminPageTitleClass,
+  adminSectionRootClass,
+  adminToolbarClass,
+} from '../views/dashboardPolish'
 
 const JOB_LIST_LIMIT = 40
 
@@ -388,12 +396,13 @@ export function JobsManagementView({ initialTab }: JobsManagementViewProps = {})
   const filteredJobs = stats?.latestJobs ?? []
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-      <div className="space-y-6 pb-8">
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900">{JOBS_MANAGEMENT_COPY.title}</h2>
-            <p className="mt-1 text-sm text-slate-600">{JOBS_MANAGEMENT_COPY.description}</p>
+    <div className={cn(adminSectionRootClass, 'overflow-y-auto pr-1')}>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 pb-8">
+        <header className={adminToolbarClass}>
+          <div className="min-w-0">
+            <p className={adminPageEyebrowClass}>Content and careers</p>
+            <h2 className={adminPageTitleClass}>{JOBS_MANAGEMENT_COPY.title}</h2>
+            <p className={adminPageSubtitleClass}>{JOBS_MANAGEMENT_COPY.description}</p>
           </div>
           <Button
             type="button"

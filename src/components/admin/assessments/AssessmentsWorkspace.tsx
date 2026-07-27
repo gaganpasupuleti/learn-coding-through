@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 import { useAdminWorkspaceContext } from '../AdminWorkspaceContext'
-import { adminSectionRootClass, adminToolbarClass } from '../views/dashboardPolish'
+import { adminCountClass, adminPageEyebrowClass, adminPageSubtitleClass, adminPageTitleClass, adminSectionRootClass, adminToolbarClass } from '../views/dashboardPolish'
 
 import {
   assessmentApi,
@@ -70,14 +70,15 @@ export function AssessmentsWorkspace() {
   return (
     <div className={adminSectionRootClass}>
       <div className={adminToolbarClass}>
-        <div>
-          <p className="text-xs font-semibold text-foreground">Assessments</p>
-          <p className="text-[11px] text-muted-foreground">
-            Faculty quiz library, questions, guarded upload, and batch assignments
+        <div className="min-w-0">
+          <p className={adminPageEyebrowClass}>Content and careers</p>
+          <h2 className={adminPageTitleClass}>Assessments</h2>
+          <p className={adminPageSubtitleClass}>
+            Quiz library, questions, guarded upload, and batch assignments
           </p>
         </div>
-        <p className="text-[10px] text-muted-foreground">
-          <span className="font-semibold tabular-nums text-foreground">{visibleRows.length}</span>
+        <p className="text-[10px] text-[#6B7280]">
+          <span className={adminCountClass}>{visibleRows.length}</span>
           {search.trim() ? ` matching · ${rows.length} total` : ' quizzes'}
         </p>
       </div>
