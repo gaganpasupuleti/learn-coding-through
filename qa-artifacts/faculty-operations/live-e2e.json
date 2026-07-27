@@ -1,0 +1,146 @@
+{
+  "passed": 28,
+  "failed": 0,
+  "results": [
+    {
+      "name": "health",
+      "ok": true,
+      "detail": "{\"status\":\"ok\"}"
+    },
+    {
+      "name": "auth_login_admin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "auth_login_super",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "quiz_create",
+      "ok": true,
+      "detail": "{\"quiz_code\":\"test31b-html\",\"title\":\"TEST31B HTML\",\"description\":\"e2e\",\"subject\":\"Web\",\"topic\":\"HTML\",\"difficulty\":\"beginner\",\"duration_minutes\":15,\"estimated_time\":\"15 min\",\"pass_percentage\":70,\"atte"
+    },
+    {
+      "name": "question_create",
+      "ok": true,
+      "detail": "{\"id\":9,\"question_code\":\"q1\",\"order\":1,\"question_type\":\"multiple-choice\",\"title\":\"Tag\",\"prompt\":\"Paragraph tag?\",\"options\":[\"<div>\",\"<p>\"],\"correct_index\":1,\"answer\":null,\"acceptable_answers\":null,\"ex"
+    },
+    {
+      "name": "delete_impact_allowed",
+      "ok": true,
+      "detail": "{\"quiz_code\":\"test31b-html\",\"attempt_count\":0,\"assignment_count\":0,\"question_count\":1,\"delete_allowed\":true,\"recommended_action\":\"delete\",\"blocking_reasons\":[]}"
+    },
+    {
+      "name": "quiz_delete_409_with_attempts",
+      "ok": true,
+      "detail": "{\"detail\":{\"detail\":\"Hard delete blocked; archive instead\",\"impact\":{\"quiz_code\":\"test31b-html\",\"attempt_count\":1,\"assignment_count\":0,\"question_count\":1,\"delete_allowed\":false,\"recommended_action\":\"a"
+    },
+    {
+      "name": "upload_preview_ok",
+      "ok": true,
+      "detail": "{\"preview_token\":\"7vvW4y9qL17wPR4GPNSl_jk4Z7DjoBkr\",\"checksum\":\"sha256:329b483fbd03464e91302260ccd6178a06f3ee99d5b88732d964048004dced72\",\"kind\":\"quiz_catalog\",\"forecast\":{\"insert\":1,\"update\":0,\"archive\":0,\"delete\":0,\"skip\":0,\"reject\":0},\"im"
+    },
+    {
+      "name": "upload_preview_forecast_insert_1",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "upload_preview_no_write",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "upload_commit_insert_1",
+      "ok": true,
+      "detail": "{\"import_job_id\":2,\"kind\":\"quiz_catalog\",\"inserted\":1,\"updated\":0,\"skipped\":0,\"rejected\":0,\"archived\":0,\"deleted\":0,\"errors\":[]}"
+    },
+    {
+      "name": "upload_commit_rerun_idempotent",
+      "ok": true,
+      "detail": "{\"import_job_id\":2,\"kind\":\"quiz_catalog\",\"inserted\":1,\"updated\":0,\"skipped\":0,\"rejected\":0,\"archived\":0,\"deleted\":0,\"errors\":[]}"
+    },
+    {
+      "name": "batch_preview_ok",
+      "ok": true,
+      "detail": "{\"preview_token\":\"NcHFzYtFhLdXj9TDG5WjLeWwqgw0ZKtpmNejb3ZZCdk\",\"checksum\":\"sha256:e5b2cd1e6dd650fc98149f897b3efda82d52996faafe62a070eb7676073e2ef8\",\"kind\":\"batch_catalog\",\"forecast\":{\"insert\":1,\"update\":0,\"archive\":0,\"delete\":0,\"skip\":0,\"re"
+    },
+    {
+      "name": "batch_preview_forecast_insert_1",
+      "ok": true,
+      "detail": "{\"preview_token\":\"NcHFzYtFhLdXj9TDG5WjLeWwqgw0ZKtpmNejb3ZZCdk\",\"checksum\":\"sha256:e5b2cd1e6dd650fc98149f897b3efda82d52996faafe62a070eb7676073e2ef8\",\"kind\":\"batch_catalog\",\"forecast\":{\"insert\":1,\"updat"
+    },
+    {
+      "name": "batch_preview_no_write",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "batch_commit_insert_1",
+      "ok": true,
+      "detail": "{\"import_job_id\":4,\"preview_token\":\"NcHFzYtFhLdXj9TDG5WjLeWwqgw0ZKtpmNejb3ZZCdk\",\"checksum\":\"sha256:e5b2cd1e6dd650fc98149f897b3efda82d52996faafe62a070eb7676073e2ef8\",\"kind\":\"batch_catalog\",\"inserted\":1,\"updated\":0,\"skipped\":0,\"rejected\":0,\""
+    },
+    {
+      "name": "student_preview_ok",
+      "ok": true,
+      "detail": "{\"preview_token\":\"tSeedxEIbvuU6uYWDA4SfXHC9UeCgI9n30ltLH0R_5Y\",\"checksum\":\"sha256:9ea23effab240db69da9a0bbee11d47e728dae0356d3b7cc18db7c823611f94a\",\"kind\":\"student_batch\",\"forecast\":{\"insert\":1,\"update\":0,\"archive\":0,\"delete\":0,\"skip\":0,\"re"
+    },
+    {
+      "name": "student_preview_no_write",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "student_commit_admin_forbidden",
+      "ok": true,
+      "detail": "{\"detail\":\"Super admin access required\"}"
+    },
+    {
+      "name": "student_commit_insert_1",
+      "ok": true,
+      "detail": "{\"import_job_id\":7,\"preview_token\":\"NX2fSwCtiUHIA4vmaXlV72V5gclaUjCuQGoKijtAgoM\",\"checksum\":\"sha256:9ea23effab240db69da9a0bbee11d47e728dae0356d3b7cc18db7c823611f94a\",\"kind\":\"student_batch\",\"inserted\":1,\"updated\":0,\"skipped\":0,\"rejected\":0,\""
+    },
+    {
+      "name": "student_tags_linked",
+      "ok": true,
+      "detail": "tags=2"
+    },
+    {
+      "name": "student_enrolled",
+      "ok": true,
+      "detail": "enrollments=2"
+    },
+    {
+      "name": "student_commit_rerun_skip",
+      "ok": true,
+      "detail": "{\"import_job_id\":9,\"preview_token\":\"49Qx0UREmKEhGHuTyeE7SylAtY5zYc3fTJG8u1P4-og\",\"checksum\":\"sha256:9ea23effab240db69da9a0bbee11d47e728dae0356d3b7cc18db7c823611f94a\",\"kind\":\"student_batch\",\"inserted\":0,\"updated\":0,\"skipped\":1,\"rejected\":0,\""
+    },
+    {
+      "name": "assignment_create",
+      "ok": true,
+      "detail": "{\"assignment_code\":\"test31b-asg-1\",\"quiz_code\":\"test31b-html\",\"batch_code\":\"test31b-spring\",\"title\":\"TEST31B Week 1\",\"status\":\"draft\",\"available_from\":null,\"due_at\":null,\"attempts_allowed\":null,\"pass_"
+    },
+    {
+      "name": "assignment_publish",
+      "ok": true,
+      "detail": "{\"assignment_code\":\"test31b-asg-1\",\"quiz_code\":\"test31b-html\",\"batch_code\":\"test31b-spring\",\"title\":\"TEST31B Week 1\",\"status\":\"published\",\"available_from\":null,\"due_at\":null,\"attempts_allowed\":null,\"p"
+    },
+    {
+      "name": "assigned_visible_enrolled",
+      "ok": true,
+      "detail": "['test31b-asg-1']"
+    },
+    {
+      "name": "assigned_hidden_not_enrolled",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "cleanup_test_data",
+      "ok": true,
+      "detail": "TEST31B rows removed"
+    }
+  ]
+}
