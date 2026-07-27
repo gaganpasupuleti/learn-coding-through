@@ -6,6 +6,9 @@ import type { AdminBatch } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 import {
+  adminActionLabelClass,
+  adminBatchCodeClass,
+  adminEmptyPanelClass,
   adminPaneCardClass,
   adminPaneHeaderClass,
   adminPaneScrollBodyClass,
@@ -39,76 +42,74 @@ export function BatchListPane({
     <Card className={cn(adminPaneCardClass, 'min-h-0 p-0')}>
       <div className={cn(adminPaneHeaderClass, 'flex items-center justify-between')}>
         <span>Batches</span>
-        <span className="text-[10px] font-normal normal-case tracking-normal text-muted-foreground">
-          {batches.length} total
+        <span className="text-[10px] font-normal normal-case tracking-normal text-[#6B7280]">
+          <span className="font-semibold tabular-nums text-[#111827]">{batches.length}</span> total
         </span>
       </div>
       <div className={cn(adminPaneScrollBodyClass, 'space-y-2')}>
-        {batches.map((batch) => (
-          <div
-            key={batch.id}
-            className={`rounded-md border p-2 transition ${
-              selectedBatchId === batch.id ? 'border-primary bg-primary/5' : 'hover:bg-muted/30'
-            }`}
-          >
-            <button
-              type="button"
-              className="w-full text-left"
-              onClick={() => onSelect(batch.id)}
+        {batches.map((batch) => {
+          const code = formatBatchCode(batch)
+          return (
+            <div
+              key={batch.id}
+              className={cn(
+                'rounded-[8px] border p-2 transition',
+                selectedBatchId === batch.id
+                  ? 'border-[#2563EB]/40 bg-[#EFF6FF]'
+                  : 'border-[#E5E7EB] hover:bg-[#F4F5F7]',
+              )}
             >
-              <div className="flex items-center justify-between gap-1">
-                <p className="truncate text-xs font-semibold">{batch.name}</p>
-                <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
-                  {formatBatchCode(batch)}
-                </span>
+              <button type="button" className="w-full text-left" onClick={() => onSelect(batch.id)}>
+                <p className={adminBatchCodeClass}>{code}</p>
+                <p className="mt-1 break-words text-xs font-semibold text-[#111827]">{batch.name}</p>
+                <p className="truncate text-[10px] text-[#6B7280]">{batch.track}</p>
+                <p className="mt-0.5 text-[10px] text-[#6B7280]">{formatStandingCadence(batch)}</p>
+                <p className="mt-0.5 truncate text-[10px] text-[#6B7280]">
+                  Mentor: {batch.mentor_name?.trim() || '—'}
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <StatusBadge text={batch.mode} />
+                  <span className="text-[10px] text-[#6B7280]">{formatSeatSummary(batch)}</span>
+                </div>
+              </button>
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className={adminActionLabelClass}
+                  onClick={() => onEdit(batch)}
+                  aria-label={`Edit batch ${code}`}
+                >
+                  <Pencil size={12} className="mr-1" />
+                  Edit
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className={cn(adminActionLabelClass, 'text-red-700')}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Delete impact: permanently remove batch "${code}" (${batch.name})? Enrollments and sessions for this batch are removed. Prefer archive when history must be kept.`,
+                      )
+                    ) {
+                      onDelete(batch.id)
+                    }
+                  }}
+                  disabled={isLoading}
+                  aria-label={`Delete batch ${code}`}
+                >
+                  <Trash size={12} className="mr-1" />
+                  Delete
+                </Button>
               </div>
-              <p className="truncate text-[10px] text-muted-foreground">{batch.track}</p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">
-                {formatStandingCadence(batch)}
-              </p>
-              <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
-                Mentor: {batch.mentor_name?.trim() || '—'}
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                <StatusBadge text={batch.mode} />
-                <span className="text-[10px] text-muted-foreground">{formatSeatSummary(batch)}</span>
-              </div>
-            </button>
-            <div className="mt-1.5 flex gap-1">
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="h-7 px-2"
-                onClick={() => onEdit(batch)}
-                aria-label={`Edit batch ${batch.name}`}
-              >
-                <Pencil size={12} />
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="h-7 px-2 text-red-500 hover:text-red-700"
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `Delete batch "${batch.name}" (${formatBatchCode(batch)})? This permanently removes the batch and cascaded enrollments/sessions.`,
-                    )
-                  ) {
-                    onDelete(batch.id)
-                  }
-                }}
-                disabled={isLoading}
-                aria-label={`Delete batch ${batch.name}`}
-              >
-                <Trash size={12} />
-              </Button>
             </div>
-          </div>
-        ))}
+          )
+        })}
         {batches.length === 0 && (
-          <p className="text-[11px] text-muted-foreground">No batches match this search.</p>
+          <div className={adminEmptyPanelClass}>No batches match this search.</div>
         )}
       </div>
     </Card>

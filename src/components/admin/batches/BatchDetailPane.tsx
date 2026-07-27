@@ -3,6 +3,7 @@ import type { AdminBatch, AdminClassInsights } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 import {
+  adminBatchCodeClass,
   adminPaneCardClass,
   adminPaneHeaderClass,
   adminPaneScrollBodyClass,
@@ -12,6 +13,7 @@ import { StatusBadge } from '../widgets/StatusBadge'
 import {
   SCHEDULE_FOLLOW_UP_NOTE,
   batchDetailFields,
+  formatBatchCode,
   rosterCount,
 } from './batchWorkspaceModel'
 
@@ -32,16 +34,19 @@ export function BatchDetailPane({ selectedBatch, classInsights }: BatchDetailPan
         )}
         {selectedBatch && (
           <>
-            <div className="shrink-0 space-y-1 border-b border-slate-200/80 p-2 text-[11px] dark:border-border">
+            <div className="shrink-0 space-y-1 border-b border-[#E5E7EB] p-2 text-[11px] dark:border-border">
+              <p className={adminBatchCodeClass}>{formatBatchCode(selectedBatch)}</p>
               {batchDetailFields(selectedBatch).map((field) => (
                 <p key={field.key} className="flex flex-wrap items-center gap-1">
-                  <span className="text-muted-foreground">{field.label}:</span>
+                  <span className="text-[#6B7280]">{field.label}:</span>
                   {field.key === 'mode' ? (
                     <StatusBadge text={field.value} />
-                  ) : field.key === 'name' || field.key === 'code' ? (
-                    <span className="font-medium">{field.value}</span>
+                  ) : field.key === 'code' ? (
+                    <span className="break-all font-mono font-semibold text-[#111827]">{field.value}</span>
+                  ) : field.key === 'name' ? (
+                    <span className="break-words font-medium text-[#111827]">{field.value}</span>
                   ) : (
-                    <span>{field.value}</span>
+                    <span className="text-[#4B5563]">{field.value}</span>
                   )}
                 </p>
               ))}

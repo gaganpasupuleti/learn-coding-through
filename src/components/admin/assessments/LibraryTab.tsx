@@ -257,7 +257,7 @@ export function LibraryTab({
                             className="text-left"
                             onClick={() => onSelect(row.quiz_code)}
                           >
-                            <p className="max-w-[220px] break-words font-semibold text-foreground">
+                            <p className="max-w-[280px] whitespace-pre-wrap break-words font-semibold text-[#111827]">
                               {row.title}
                             </p>
                             <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">
@@ -283,7 +283,7 @@ export function LibraryTab({
                           {formatDateTimeISTShort(row.updated_at)}
                         </td>
                         <td className="px-2 py-2 align-top">
-                          <div className="flex flex-wrap gap-1">
+                          <div className="flex max-w-[280px] flex-wrap gap-1">
                             <Button
                               type="button"
                               size="sm"
@@ -291,24 +291,25 @@ export function LibraryTab({
                               className="h-7 px-2 text-[10px]"
                               onClick={() => onOpenQuestions(row.quiz_code)}
                             >
-                              Questions
+                              Edit
                             </Button>
                             <Button
                               type="button"
                               size="sm"
-                              variant="ghost"
-                              className="h-7 px-1.5"
+                              variant="outline"
+                              className="h-7 px-2 text-[10px]"
                               title="Duplicate"
                               onClick={() => void handleDuplicate(row.quiz_code)}
                             >
-                              <Copy size={14} />
+                              <Copy size={12} className="mr-1" />
+                              Duplicate
                             </Button>
                             {row.status === 'archived' ? (
                               <Button
                                 type="button"
                                 size="sm"
-                                variant="ghost"
-                                className="h-7 px-1.5"
+                                variant="outline"
+                                className="h-7 px-2 text-[10px]"
                                 title="Restore"
                                 onClick={() => void handleRestore(row.quiz_code)}
                               >
@@ -318,23 +319,25 @@ export function LibraryTab({
                               <Button
                                 type="button"
                                 size="sm"
-                                variant="ghost"
-                                className="h-7 px-1.5"
+                                variant="outline"
+                                className="h-7 px-2 text-[10px]"
                                 title="Archive"
                                 onClick={() => void handleArchive(row.quiz_code)}
                               >
-                                <Archive size={14} />
+                                <Archive size={12} className="mr-1" />
+                                Archive
                               </Button>
                             )}
                             <Button
                               type="button"
                               size="sm"
-                              variant="ghost"
-                              className="h-7 px-1.5 text-red-700"
+                              variant="outline"
+                              className="h-7 px-2 text-[10px] text-red-700"
                               title="Delete impact"
                               onClick={() => void openDelete(row)}
                             >
-                              <Trash size={14} />
+                              <Trash size={12} className="mr-1" />
+                              Delete
                             </Button>
                           </div>
                         </td>

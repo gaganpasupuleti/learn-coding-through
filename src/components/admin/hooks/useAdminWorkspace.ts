@@ -398,7 +398,11 @@ export function useAdminWorkspace() {
     }
     try {
       setIsLoading(true)
-      await createAdminBatch(t, batchPayload)
+      const code = batchPayload.batch_code?.trim()
+      await createAdminBatch(t, {
+        ...batchPayload,
+        batch_code: code ? code : null,
+      })
       setBatchPayload(defaultBatchPayload)
       setBatches(await fetchAdminBatches(t))
       toast.success('Batch created')
@@ -414,7 +418,8 @@ export function useAdminWorkspace() {
     if (!t || !editingBatchId) return
     try {
       setIsLoading(true)
-      await updateAdminBatch(t, editingBatchId, batchPayload)
+      const { batch_code: _omitCode, ...updatePayload } = batchPayload
+      await updateAdminBatch(t, editingBatchId, updatePayload)
       setBatchFormMode('create')
       setBatchPayload(defaultBatchPayload)
       setEditingBatchId(null)
@@ -449,6 +454,7 @@ export function useAdminWorkspace() {
   const startEditBatch = (batch: AdminBatch) => {
     setBatchFormMode('edit')
     setEditingBatchId(batch.id)
+    setSelectedBatchId(batch.id)
     setBatchPayload({
       name: batch.name,
       track: batch.track,
@@ -457,6 +463,7 @@ export function useAdminWorkspace() {
       mode: batch.mode,
       start_date: batch.start_date,
       seats_total: batch.seats_total,
+      batch_code: batch.batch_code ?? '',
     })
   }
 

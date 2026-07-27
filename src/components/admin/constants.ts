@@ -28,6 +28,7 @@ export const defaultBatchPayload: AdminBatchCreatePayload = {
   mode: 'online',
   start_date: '',
   seats_total: 30,
+  batch_code: '',
 }
 
 export const workflowStageMeta: Record<StudentWorkflowStage, { title: string; hint: string }> = {

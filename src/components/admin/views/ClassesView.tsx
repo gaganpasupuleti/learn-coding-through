@@ -8,10 +8,10 @@ import { BatchCatalogImportPanel } from '../batches/BatchCatalogImportPanel'
 import { BatchDetailPane } from '../batches/BatchDetailPane'
 import { BatchFormPane } from '../batches/BatchFormPane'
 import { BatchListPane } from '../batches/BatchListPane'
-import { filterBatches } from '../batches/batchWorkspaceModel'
+import { filterBatches, formatBatchCode } from '../batches/batchWorkspaceModel'
 import { defaultBatchPayload } from '../constants'
 
-import { adminSectionRootClass, adminToolbarClass } from './dashboardPolish'
+import { adminPageEyebrowClass, adminPageTitleClass, adminSectionRootClass, adminToolbarClass } from './dashboardPolish'
 
 type BatchesTab = 'catalog' | 'import'
 
@@ -45,10 +45,8 @@ export function ClassesView() {
     <div className={adminSectionRootClass} data-testid="batches-workspace">
       <div className={adminToolbarClass}>
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-muted-foreground">
-            Learning ops
-          </p>
-          <h2 className="truncate text-sm font-semibold text-slate-900 dark:text-foreground">Batches</h2>
+          <p className={adminPageEyebrowClass}>Learning ops</p>
+          <h2 className={adminPageTitleClass}>Batches</h2>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1 rounded-md border border-border/70 p-0.5">
           <Button
@@ -92,6 +90,9 @@ export function ClassesView() {
             mode={batchFormMode}
             payload={batchPayload}
             isLoading={isLoading}
+            editingBatchCode={
+              selectedBatch ? formatBatchCode(selectedBatch) : null
+            }
             onPayloadChange={setBatchPayload}
             onCreate={handleCreateBatch}
             onSave={handleUpdateBatch}

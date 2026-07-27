@@ -5,6 +5,7 @@ import { canCommitAssessmentUpload } from './assessmentApi'
 import {
   ASSESSMENT_RESULTS_AVAILABLE,
   ASSESSMENT_TAB_IDS,
+  assessmentRowErrorsToCsv,
   deleteImpactSummary,
   filterAssignments,
   filterQuizLibrary,
@@ -106,5 +107,15 @@ describe('assessmentsModel', () => {
     )
     expect(uploadCommitEnabled(preview(), true)).toBe(true)
     expect(uploadKindLabel('quiz_catalog')).toBe('Quiz catalog')
+  })
+
+  it('builds downloadable assessment row-error CSV', () => {
+    const csv = assessmentRowErrorsToCsv([
+      { row: 2, detail: 'missing quiz_code' },
+      { row: null, detail: 'sheet "X" has "bad,quote"' },
+    ])
+    expect(csv).toContain('row,detail')
+    expect(csv).toContain('2,"missing quiz_code"')
+    expect(csv).toContain(',"sheet ""X"" has ""bad,quote"""')
   })
 })
