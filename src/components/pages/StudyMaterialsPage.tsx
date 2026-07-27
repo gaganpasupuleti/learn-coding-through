@@ -193,7 +193,8 @@ export function StudyMaterialsPage() {
             Study Materials
           </h1>
           <p className={cn(CQ_META, 'mt-0.5')}>
-            Career paths, book studies, and project guides mapped to your target job.
+            Career paths, book studies, and project guides. Reading progress is saved on this device
+            only.
           </p>
         </div>
         <p className={CQ_BODY}>

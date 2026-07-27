@@ -22,6 +22,14 @@ import { StudentShell } from '@/components/shells/StudentShell'
 
 import { AssessmentGuard } from '@/components/assessment/AssessmentGuard'
 
+import {
+  APPLY_STUDENT_HUB_REDIRECT,
+  STUDENT_HUB_REDIRECT_TARGET,
+  resolveStudentDeepLink,
+  resolveStudentShellPage,
+} from '@/lib/student-navigation'
+import { studentContentModeForPage } from '@/lib/practice-workspace-chrome'
+
 import { FlowRoadmapPage } from '@/components/pages/FlowRoadmapPage'
 
 import { StudentDashboardPage } from '@/components/pages/StudentDashboardPage'
@@ -373,32 +381,12 @@ function App() {
     if (rawPage === 'login') {
       setUnauthView('login')
     }
-    if (rawPage === 'landing') {
-      setStudentPage('dashboard')
-      return
-    }
-    if (rawPage === 'course-player') {
-      setStudentPage('study-materials')
-      return
-    }
-    if (rawPage === 'learning-planner') {
-      setStudentPage('calendar')
-      return
-    }
-    const pageParam = rawPage as StudentPage | null
 
-  const DEEP_LINK_PAGES: StudentPage[] = [
-    'dashboard', 'calendar', 'progress', 'projects', 'hub',
-    'quiz', 'flow-roadmap', 'jobspy', 'live-classes', 'practice-studio', 'study-materials',
-    'assignments', 'roadmapper', 'resume', 'resume-builder', 'settings',
-    'practice-code', 'practice-sql', 'practice-typing', 'practice-powerbi',
-  ]
-
-    if (pageParam && DEEP_LINK_PAGES.includes(pageParam)) {
-      setStudentPage(pageParam)
-
+    // Frozen allowlist + aliases; Hub→Progress gated by APPLY_STUDENT_HUB_REDIRECT (Agent G).
+    const deepLink = resolveStudentDeepLink(rawPage)
+    if (deepLink) {
+      setStudentPage(deepLink)
       return
-
     }
 
     const page = PRACTICE_PATH_TO_PAGE[window.location.pathname]
@@ -442,6 +430,13 @@ function App() {
 
       return
 
+    }
+
+    if (page === 'hub' && APPLY_STUDENT_HUB_REDIRECT) {
+      setStudentPage(STUDENT_HUB_REDIRECT_TARGET)
+      setSelectedProjectId(null)
+      syncPracticePath(STUDENT_HUB_REDIRECT_TARGET)
+      return
     }
 
     setStudentPage(page)
@@ -662,15 +657,9 @@ function App() {
 
       <StudentShell
 
-        currentPage={
-          studentPage === 'learning'
-            ? 'projects'
-            : studentPage === 'resume-builder'
-              ? 'resume'
-              : studentPage
-        }
+        currentPage={resolveStudentShellPage(studentPage)}
 
-        contentMode={studentPage === 'resume-builder' ? 'fill' : 'scroll'}
+        contentMode={studentContentModeForPage(studentPage)}
 
         user={user}
 
@@ -712,11 +701,11 @@ function App() {
 
 
 
-        {studentPage === 'hub' && (
-
+        {studentPage === 'hub' && !APPLY_STUDENT_HUB_REDIRECT && (
           <StudentHubPage onOpenJobBoard={() => handleStudentNavigate('jobspy')} />
-
         )}
+
+        {/* Hub → Progress redirect is applied in deep-link + handleStudentNavigate when APPLY_STUDENT_HUB_REDIRECT. */}
 
 
 

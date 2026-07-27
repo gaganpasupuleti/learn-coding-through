@@ -15,7 +15,10 @@ interface ScheduleToolbarProps {
   onToday: () => void
   onPrev: () => void
   onNext: () => void
+  /** Only render Join when a real join action is wired. */
   onJoin?: () => void
+  /** Honest label when the grid is fixture/demo data. */
+  demoBadge?: boolean
 }
 
 const VIEWS: ScheduleView[] = ['month', 'week', 'day']
@@ -30,6 +33,7 @@ export function ScheduleToolbar({
   onPrev,
   onNext,
   onJoin,
+  demoBadge = false,
 }: ScheduleToolbarProps) {
   let title: string
   switch (view) {
@@ -56,6 +60,11 @@ export function ScheduleToolbar({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <h1 className={CQ_PAGE_TITLE}>{title}</h1>
+          {demoBadge ? (
+            <span className="inline-flex h-7 items-center rounded-md bg-amber-50 px-2 text-[11px] font-semibold uppercase tracking-wide text-amber-800">
+              Demo schedule
+            </span>
+          ) : null}
           <button
             type="button"
             onClick={onToday}
@@ -107,14 +116,16 @@ export function ScheduleToolbar({
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={onJoin}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#111827] px-3 text-[12px] font-semibold text-white transition hover:bg-[#0B0E14]"
-          >
-            <Video className="h-3.5 w-3.5" aria-hidden />
-            Join
-          </button>
+          {onJoin ? (
+            <button
+              type="button"
+              onClick={onJoin}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#111827] px-3 text-[12px] font-semibold text-white transition hover:bg-[#0B0E14]"
+            >
+              <Video className="h-3.5 w-3.5" aria-hidden />
+              Join
+            </button>
+          ) : null}
         </div>
       </div>
 

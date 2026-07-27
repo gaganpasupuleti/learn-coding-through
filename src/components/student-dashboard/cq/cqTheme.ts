@@ -103,6 +103,12 @@ export const CQ_INK = 'text-[#111827]'
 export const CQ_FOCUS =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 focus-visible:ring-offset-1 focus-visible:ring-offset-white'
 
+/** 8px radius — student shell + cards. */
+export const CQ_RADIUS = 'rounded-lg'
+
+export const CQ_ACCENT = '#2563EB'
+export const CQ_NAV = '#0A1020'
+export const CQ_NAV_BG = 'bg-[#0A1020]'
+
 export const CQ_CANVAS = 'bg-[#F4F5F7]'
-export const CQ_TOPBAR =
-  'border-[#E5E7EB] bg-[#F4F5F7]'
+export const CQ_TOPBAR = 'border-[#E5E7EB] bg-[#F4F5F7]'

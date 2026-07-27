@@ -4,11 +4,9 @@ import {
   LayoutDashboard,
   Briefcase,
   Map,
-  GitBranch,
   Boxes,
   Code2,
   ClipboardList,
-  LayoutGrid,
   LogOut,
   ChevronDown,
   BookOpen,
@@ -26,6 +24,7 @@ import {
   Lock,
   PanelLeftClose,
   PanelLeftOpen,
+  ClipboardCheck,
 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
@@ -40,28 +39,15 @@ import {
 import { SubmitFeedbackDialog } from '@/components/feedback/SubmitFeedbackDialog'
 import { useStudentNavCollapsed } from '@/hooks/useStudentNavCollapsed'
 import { type AuthUser, clearAuth, isDemoUser } from '@/lib/auth'
+import {
+  STUDENT_NAV_GROUPS,
+  isStudentNavItemActive,
+  type StudentNavPage,
+} from '@/lib/student-navigation'
 import { cn } from '@/lib/utils'
+import { CQ_CANVAS, CQ_FOCUS, CQ_NAV_BG, CQ_RADIUS, CQ_TOPBAR } from '@/components/student-dashboard/cq/cqTheme'
 
-type StudentPage =
-  | 'dashboard'
-  | 'hub'
-  | 'jobspy'
-  | 'live-classes'
-  | 'practice-studio'
-  | 'study-materials'
-  | 'assignments'
-  | 'projects'
-  | 'practice-code'
-  | 'practice-sql'
-  | 'practice-typing'
-  | 'practice-powerbi'
-  | 'quiz'
-  | 'roadmapper'
-  | 'flow-roadmap'
-  | 'calendar'
-  | 'progress'
-  | 'resume'
-  | 'settings'
+type StudentPage = StudentNavPage
 
 interface StudentShellProps {
   currentPage: StudentPage
@@ -73,52 +59,44 @@ interface StudentShellProps {
   contentMode?: 'scroll' | 'fill'
 }
 
-/** A real, navigable destination, a placeholder (`soon`), or a locked feature (`locked`). */
-type SidebarItem = { page?: StudentPage; label: string; icon: React.ReactNode; soon?: boolean; locked?: boolean }
-type SidebarGroup = { label: string; items: SidebarItem[] }
+type SidebarItem = {
+  page: StudentNavPage
+  label: string
+  icon: React.ReactNode
+  locked?: boolean
+}
 
 const ICON = 16
 
-const NAV_GROUPS: SidebarGroup[] = [
-  {
-    label: 'Main',
-    items: [
-      { page: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={ICON} aria-hidden /> },
-      { page: 'calendar', label: 'Calendar', icon: <CalendarDays size={ICON} aria-hidden /> },
-      { page: 'live-classes', label: 'Live Classes', icon: <GraduationCap size={ICON} aria-hidden /> },
-      { page: 'assignments', label: 'Assignments', icon: <ClipboardList size={ICON} aria-hidden /> },
-      { page: 'study-materials', label: 'Study Materials', icon: <BookOpen size={ICON} aria-hidden /> },
-    ],
-  },
-  {
-    label: 'Account',
-    items: [
-      { page: 'settings', label: 'Settings', icon: <Settings size={ICON} aria-hidden /> },
-      { page: 'progress', label: 'Progress', icon: <TrendingUp size={ICON} aria-hidden /> },
-      { page: 'hub', label: 'Hub', icon: <LayoutGrid size={ICON} aria-hidden /> },
-    ],
-  },
-  {
-    label: 'Practice',
-    items: [
-      { page: 'practice-studio', label: 'Practice Studio', icon: <FlaskConical size={ICON} aria-hidden /> },
-      { page: 'practice-code', label: 'Code Workbench', icon: <Code2 size={ICON} aria-hidden /> },
-      { page: 'practice-sql', label: 'SQL Practice', icon: <Database size={ICON} aria-hidden /> },
-      { page: 'practice-typing', label: 'Typing Practice', icon: <Keyboard size={ICON} aria-hidden /> },
-      { page: 'practice-powerbi', label: 'Power BI', icon: <BarChart3 size={ICON} aria-hidden /> },
-      { page: 'flow-roadmap', label: 'Flow Path', icon: <GitBranch size={ICON} aria-hidden /> },
-    ],
-  },
-  {
-    label: 'Career',
-    items: [
-      { page: 'roadmapper', label: 'Career Map', icon: <Map size={ICON} aria-hidden /> },
-      { page: 'jobspy', label: 'Jobs', icon: <Briefcase size={ICON} aria-hidden /> },
-      { page: 'resume', label: 'Resume Lab', icon: <FileText size={ICON} aria-hidden /> },
-      { page: 'projects', label: 'Projects', icon: <Boxes size={ICON} aria-hidden />, locked: true },
-    ],
-  },
-]
+const NAV_ICONS: Partial<Record<StudentNavPage, React.ReactNode>> = {
+  dashboard: <LayoutDashboard size={ICON} aria-hidden />,
+  calendar: <CalendarDays size={ICON} aria-hidden />,
+  'live-classes': <GraduationCap size={ICON} aria-hidden />,
+  'study-materials': <BookOpen size={ICON} aria-hidden />,
+  assignments: <ClipboardList size={ICON} aria-hidden />,
+  progress: <TrendingUp size={ICON} aria-hidden />,
+  'practice-studio': <FlaskConical size={ICON} aria-hidden />,
+  'practice-code': <Code2 size={ICON} aria-hidden />,
+  'practice-sql': <Database size={ICON} aria-hidden />,
+  'practice-typing': <Keyboard size={ICON} aria-hidden />,
+  'practice-powerbi': <BarChart3 size={ICON} aria-hidden />,
+  quiz: <ClipboardCheck size={ICON} aria-hidden />,
+  roadmapper: <Map size={ICON} aria-hidden />,
+  jobspy: <Briefcase size={ICON} aria-hidden />,
+  resume: <FileText size={ICON} aria-hidden />,
+  projects: <Boxes size={ICON} aria-hidden />,
+  settings: <Settings size={ICON} aria-hidden />,
+}
+
+function navItemsWithIcons(): { label: string; items: SidebarItem[] }[] {
+  return STUDENT_NAV_GROUPS.map((group) => ({
+    label: group.label,
+    items: group.items.map((item) => ({
+      ...item,
+      icon: NAV_ICONS[item.page] ?? <LayoutDashboard size={ICON} aria-hidden />,
+    })),
+  }))
+}
 
 function SidebarLink({
   item,
@@ -129,8 +107,11 @@ function SidebarLink({
   active: boolean
   onNavigate: (page: StudentPage) => void
 }) {
-  const base =
-    'group relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400/50'
+  const base = cn(
+    'group relative flex w-full items-center gap-2.5 px-3 py-2 text-[13px] font-medium outline-none transition-colors',
+    CQ_RADIUS,
+    CQ_FOCUS,
+  )
 
   if (item.locked) {
     return (
@@ -138,18 +119,6 @@ function SidebarLink({
         {item.icon}
         <span className="truncate">{item.label}</span>
         <Lock size={12} className="ml-auto flex-shrink-0 text-white/35" aria-hidden />
-      </span>
-    )
-  }
-
-  if (item.soon || !item.page) {
-    return (
-      <span aria-disabled title="Coming soon" className={cn(base, 'cursor-not-allowed text-white/30')}>
-        {item.icon}
-        <span className="truncate">{item.label}</span>
-        <span className="ml-auto rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white/45">
-          Soon
-        </span>
       </span>
     )
   }
@@ -197,16 +166,22 @@ function SidebarBody({
       .join('')
       .toUpperCase() || 'U'
 
+  const groups = navItemsWithIcons()
+
   return (
     <div className="flex h-full w-60 flex-col">
       <div className="flex items-center gap-1 px-3 py-3">
         <button
           type="button"
           onClick={() => onNavigate('dashboard')}
-          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-1 outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50"
+          className={cn(
+            'flex min-w-0 flex-1 items-center gap-2.5 py-1 outline-none',
+            CQ_RADIUS,
+            CQ_FOCUS,
+          )}
           aria-label="CodeQuest dashboard"
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 shadow-sm">
+          <div className={cn('flex h-8 w-8 shrink-0 items-center justify-center bg-blue-600 shadow-sm', CQ_RADIUS)}>
             <Code2 size={17} className="text-white" strokeWidth={2.5} />
           </div>
           <span className="truncate text-[15px] font-bold tracking-tight text-white">CodeQuest</span>
@@ -222,7 +197,11 @@ function SidebarBody({
         <button
           type="button"
           onClick={onToggleHidden}
-          className="shrink-0 rounded-lg p-2 text-white/60 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-400/50"
+          className={cn(
+            'shrink-0 p-2 text-white/60 outline-none hover:bg-white/10 hover:text-white',
+            CQ_RADIUS,
+            CQ_FOCUS,
+          )}
           aria-label="Hide menu"
           title="Hide menu"
         >
@@ -231,19 +210,16 @@ function SidebarBody({
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Primary">
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.label} className="mb-1">
             <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
               {group.label}
             </p>
             {group.items.map((item) => (
               <SidebarLink
-                key={item.label}
+                key={item.page}
                 item={item}
-                active={
-                  item.page === currentPage ||
-                  (item.page === 'assignments' && currentPage === 'quiz')
-                }
+                active={isStudentNavItemActive(item.page, currentPage)}
                 onNavigate={onNavigate}
               />
             ))}
@@ -255,7 +231,11 @@ function SidebarBody({
         <button
           type="button"
           onClick={onOpenFeedback}
-          className="mb-2 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-white/65 outline-none transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-400/50"
+          className={cn(
+            'mb-2 flex w-full items-center gap-2.5 px-3 py-2 text-[13px] font-medium text-white/65 outline-none transition-colors hover:bg-white/10 hover:text-white',
+            CQ_RADIUS,
+            CQ_FOCUS,
+          )}
         >
           <MessageSquare size={ICON} aria-hidden />
           <span>Feedback</span>
@@ -263,7 +243,11 @@ function SidebarBody({
         <DropdownMenu>
           <DropdownMenuTrigger
             type="button"
-            className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-blue-400/50"
+            className={cn(
+              'flex w-full items-center gap-2.5 px-2 py-2 text-left outline-none transition-colors hover:bg-white/10',
+              CQ_RADIUS,
+              CQ_FOCUS,
+            )}
             aria-label="Account menu"
           >
             <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-white/15 text-[11px] font-semibold text-white">
@@ -326,7 +310,9 @@ function NavToggleButton({
       type="button"
       onClick={onToggle}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-lg border border-[#0A1020]/12 bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#0A1020] shadow-sm transition-colors hover:bg-[#FAF3E0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40',
+        'inline-flex items-center gap-1.5 border border-[#0A1020]/12 bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#0A1020] shadow-sm transition-colors hover:bg-[#F4F5F7]',
+        CQ_RADIUS,
+        CQ_FOCUS,
         className,
       )}
       aria-label={hidden ? 'Show navigation menu' : 'Hide navigation menu'}
@@ -375,10 +361,11 @@ export function StudentShell({
   )
 
   return (
-    <div className="flex h-dvh max-h-dvh min-h-0 overflow-hidden bg-slate-50">
+    <div className={cn('flex h-dvh max-h-dvh min-h-0 overflow-hidden', CQ_CANVAS)}>
       <aside
         className={cn(
-          'hidden flex-shrink-0 overflow-hidden bg-[#0A1020] transition-[width,margin] duration-200 lg:block',
+          'hidden flex-shrink-0 overflow-hidden transition-[width,margin] duration-200 lg:block',
+          CQ_NAV_BG,
           hidden ? 'w-0' : 'w-60',
         )}
         aria-hidden={hidden}
@@ -395,14 +382,19 @@ export function StudentShell({
       )}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-60 bg-[#0A1020] transition-transform duration-200 lg:hidden',
+          'fixed inset-y-0 left-0 z-50 w-60 transition-transform duration-200 lg:hidden',
+          CQ_NAV_BG,
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="absolute right-2 top-3 rounded-lg p-1.5 text-white/60 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-400/50"
+          className={cn(
+            'absolute right-2 top-3 p-1.5 text-white/60 outline-none hover:bg-white/10 hover:text-white',
+            CQ_RADIUS,
+            CQ_FOCUS,
+          )}
           aria-label="Close menu"
         >
           <X size={18} aria-hidden />
@@ -411,11 +403,20 @@ export function StudentShell({
       </aside>
 
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <div className="flex h-12 flex-shrink-0 items-center gap-2 border-b border-slate-200 bg-[#FFFDF6] px-3 pt-[env(safe-area-inset-top)] lg:h-11">
+        <div
+          className={cn(
+            'flex h-12 flex-shrink-0 items-center gap-2 border-b px-3 pt-[env(safe-area-inset-top)] lg:h-11',
+            CQ_TOPBAR,
+          )}
+        >
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            className="rounded-lg p-1.5 text-[#0A1020] outline-none hover:bg-[#0A1020]/5 focus-visible:ring-2 focus-visible:ring-blue-400/50 lg:hidden"
+            className={cn(
+              'p-1.5 text-[#0A1020] outline-none hover:bg-[#0A1020]/5 lg:hidden',
+              CQ_RADIUS,
+              CQ_FOCUS,
+            )}
             aria-label="Open menu"
             aria-expanded={mobileOpen}
           >
@@ -427,10 +428,10 @@ export function StudentShell({
           <button
             type="button"
             onClick={() => go('dashboard')}
-            className="flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50 lg:hidden"
+            className={cn('flex items-center gap-2 outline-none lg:hidden', CQ_FOCUS)}
             aria-label="CodeQuest dashboard"
           >
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-600">
+            <div className={cn('flex h-6 w-6 items-center justify-center bg-blue-600', 'rounded-md')}>
               <Code2 size={13} className="text-white" strokeWidth={2.5} />
             </div>
             <span className="text-sm font-bold tracking-tight text-[#0A1020]">CodeQuest</span>
@@ -439,7 +440,8 @@ export function StudentShell({
         <main
           id="main-content"
           className={cn(
-            'flex min-h-0 flex-1 flex-col overflow-x-hidden bg-slate-50',
+            'flex min-h-0 flex-1 flex-col overflow-x-hidden',
+            CQ_CANVAS,
             fillMode
               ? 'overflow-hidden'
               : 'overflow-y-auto overscroll-y-contain pb-[max(1rem,env(safe-area-inset-bottom))]',

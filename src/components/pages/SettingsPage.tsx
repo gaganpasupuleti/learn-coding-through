@@ -93,7 +93,9 @@ export function SettingsPage({ user }: SettingsPageProps) {
       <div className={cn(CQ_PAGE_CONTAINER, 'mx-auto flex max-w-3xl flex-col', CQ_STACK_GAP)}>
         <header>
           <h1 className={CQ_PAGE_TITLE}>Settings</h1>
-          <p className={cn(CQ_BODY, 'mt-1')}>Account details and notification preferences.</p>
+          <p className={cn(CQ_BODY, 'mt-1')}>
+            Account details and device preferences stored on this browser.
+          </p>
         </header>
 
         <CQCard className="flex flex-col gap-3">
@@ -130,23 +132,26 @@ export function SettingsPage({ user }: SettingsPageProps) {
         <CQCard className="flex flex-col gap-2.5">
           <h2 className={cn(CQ_SECTION_TITLE, 'flex items-center gap-2')}>
             <Bell className="h-4 w-4 text-zinc-500" aria-hidden />
-            Notifications
+            Device preferences
           </h2>
+          <p className={CQ_META}>
+            Saved in localStorage on this device only. These toggles do not send notifications yet.
+          </p>
           <ToggleRow
             label="Class reminders"
-            description="Remind me before live sessions"
+            description="Remember preference for live-session reminders (delivery not wired)"
             checked={prefs.classReminders}
             onChange={(v) => updatePref('classReminders', v)}
           />
           <ToggleRow
             label="Deadline alerts"
-            description="Quiz and assignment due dates"
+            description="Remember preference for quiz/assignment due dates (delivery not wired)"
             checked={prefs.deadlineAlerts}
             onChange={(v) => updatePref('deadlineAlerts', v)}
           />
           <ToggleRow
             label="Practice nudges"
-            description="Suggestions when practice is quiet"
+            description="Remember preference for quiet-practice suggestions (delivery not wired)"
             checked={prefs.practiceNudges}
             onChange={(v) => updatePref('practiceNudges', v)}
           />

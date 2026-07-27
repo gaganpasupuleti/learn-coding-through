@@ -22,6 +22,8 @@ import {
 } from '@/lib/student-dashboard-dummy'
 import { cn } from '@/lib/utils'
 
+import { canJoinLiveSession, liveSessionJoinHref } from './live-classes-join'
+
 interface LiveClassesPageProps {
   user: AuthUser
 }
@@ -84,7 +86,8 @@ export function LiveClassesPage({ user }: LiveClassesPageProps) {
         <header>
           <h1 className={CQ_PAGE_TITLE}>Live Classes</h1>
           <p className={cn(CQ_BODY, 'mt-1 max-w-2xl')}>
-            Scheduled cohort sessions. Join opens when the class is live.
+            Scheduled cohort sessions. Join appears only when a class is live and a meeting link is
+            available.
           </p>
         </header>
 
@@ -128,24 +131,38 @@ export function LiveClassesPage({ user }: LiveClassesPageProps) {
                             </span>
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          disabled={session.status !== 'live'}
-                          className={cn(
-                            'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-semibold',
-                            session.status === 'live'
-                              ? 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
-                              : 'cursor-not-allowed bg-zinc-100 text-zinc-500',
-                          )}
-                          title={
-                            session.status === 'live'
-                              ? 'Join live class'
-                              : 'Join available when class is live'
+                        {(() => {
+                          const joinHref = liveSessionJoinHref(session)
+                          const joinable = canJoinLiveSession(session)
+                          if (joinable && joinHref) {
+                            return (
+                              <a
+                                href={joinHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[#1D4ED8]"
+                              >
+                                <Video className="h-3.5 w-3.5" aria-hidden />
+                                Join
+                              </a>
+                            )
                           }
-                        >
-                          <Video className="h-3.5 w-3.5" aria-hidden />
-                          Join
-                        </button>
+                          return (
+                            <button
+                              type="button"
+                              disabled
+                              className="inline-flex shrink-0 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-zinc-100 px-3.5 py-2 text-[13px] font-semibold text-zinc-500"
+                              title={
+                                session.status === 'live'
+                                  ? 'Meeting link not available yet'
+                                  : 'Join available when class is live with a meeting link'
+                              }
+                            >
+                              <Video className="h-3.5 w-3.5" aria-hidden />
+                              {session.status === 'live' ? 'Link pending' : 'Join'}
+                            </button>
+                          )
+                        })()}
                       </CQCard>
                     </li>
                   ))}

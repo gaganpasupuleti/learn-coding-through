@@ -138,24 +138,27 @@ export function AssignmentsPage({ onNavigate, onBeforeSelectQuiz }: AssignmentsP
   const tabs: { id: HubTab; label: string; count?: number }[] = [
     { id: 'queue', label: 'Path queue', count: openItems.length },
     { id: 'hackerrank', label: 'HackerRank' },
-    { id: 'quizzes', label: 'Quiz Zone' },
+    { id: 'quizzes', label: 'Assessments' },
   ]
 
   return (
     <div className={cn(CQ_PAGE_BG, CQ_PAGE_PAD, 'flex min-h-0 flex-col')}>
       <div className={cn(CQ_PAGE_CONTAINER, 'flex min-h-0 flex-1 flex-col', CQ_STACK_GAP)}>
         <header className="shrink-0">
-          <h1 className={CQ_PAGE_TITLE}>Assignments</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className={CQ_PAGE_TITLE}>Assignments</h1>
+            <span className={cn(CQ_CHIP, 'bg-amber-50 text-amber-800')}>Demo queue</span>
+          </div>
           <p className={cn(CQ_BODY, 'mt-1 max-w-2xl')}>
-            Path work that opens Practice, Studio, HackerRank, and Quiz Zone — one queue, clear next
-            step.
+            Sample path work for practice. This queue is fixture data on this device — not cohort
+            assignments from the server. Graded Assessments live under Practice → Assessments.
           </p>
         </header>
 
         <CQCard className="shrink-0 !py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className={CQ_LABEL}>Learning path</p>
+              <p className={CQ_LABEL}>Demo learning path</p>
               <p className="mt-0.5 text-[14px] font-semibold text-[#111827]">
                 {PATH_CONTEXT.stage} · M{PATH_CONTEXT.month} W{PATH_CONTEXT.week}
               </p>
@@ -231,9 +234,10 @@ export function AssignmentsPage({ onNavigate, onBeforeSelectQuiz }: AssignmentsP
           <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-12 lg:items-start">
             <CQCard className="lg:col-span-8 !p-0 overflow-hidden">
               <div className="border-b border-[#E5E7EB] px-4 py-3">
-                <h2 className={CQ_SECTION_TITLE}>Due from your path</h2>
+                <h2 className={CQ_SECTION_TITLE}>Due from demo path</h2>
                 <p className={cn(CQ_META, 'mt-0.5')}>
-                  Open an item to jump into HackerRank, Quiz Zone, or a practice module.
+                  Open an item to jump into HackerRank (local demo), Assessments, or a practice
+                  module.
                 </p>
               </div>
               <AssignmentGroup
@@ -281,8 +285,8 @@ export function AssignmentsPage({ onNavigate, onBeforeSelectQuiz }: AssignmentsP
                     assignments deep-link you in.
                   </li>
                   <li>
-                    <span className="font-semibold">HackerRank</span> is graded code submit for
-                    path challenges.
+                    <span className="font-semibold">HackerRank</span> here is a local practice
+                    sandbox — not a live HackerRank cloud submit.
                   </li>
                 </ul>
               </CQCard>

@@ -165,10 +165,7 @@ export function StudentCalendarPage({ user }: StudentCalendarPageProps) {
             onToday={handleToday}
             onPrev={handlePrev}
             onNext={handleNext}
-            onJoin={() => {
-              const nextLive = weekEvents.find((event) => event.category === 'class')
-              if (nextLive) handleEventClick(nextLive, new DOMRect(120, 120, 0, 0))
-            }}
+            demoBadge
           />
 
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">

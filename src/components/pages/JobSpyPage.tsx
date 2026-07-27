@@ -49,13 +49,15 @@ export function JobSpyPage() {
   const showFilters = tab === 'browse'
 
   return (
-    <div className="min-h-screen bg-slate-50/80">
-      <div className="max-w-6xl mx-auto px-4 md:px-6 py-10 space-y-6">
-        <header className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+    <div className="min-h-full min-w-0 flex-1 bg-[#F4F5F7] text-[#111827]">
+      <div className="mx-auto w-full min-w-0 max-w-[1440px] box-border space-y-3 px-3 py-3 sm:px-4 sm:py-4 md:px-5">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">Code Quest Job Alerts</h1>
-            <p className="text-slate-600 mt-2 max-w-2xl leading-relaxed">
-              Browse India-based jobs loaded for Code Quest students — internships, fresher, and entry-level roles.
+            <h1 className="text-[20px] font-semibold tracking-normal text-[#111827] sm:text-[22px]">
+              Jobs
+            </h1>
+            <p className="mt-1 max-w-2xl text-[13px] leading-snug text-[#4B5563]">
+              India-based internships and entry-level roles for Code Quest students.
             </p>
           </div>
           <JobSpyApiStatusBadge status={apiStatus} />

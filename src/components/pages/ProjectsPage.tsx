@@ -1,15 +1,29 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowRight, Clock, BarChart2, Lock } from 'lucide-react'
+
+import { CQCard } from '@/components/student-dashboard/cq/CQKit'
+import {
+  CQ_BODY,
+  CQ_CHIP,
+  CQ_META,
+  CQ_PAGE_BG,
+  CQ_PAGE_CONTAINER,
+  CQ_PAGE_PAD,
+  CQ_PAGE_TITLE,
+  CQ_STACK_GAP,
+} from '@/components/student-dashboard/cq/cqTheme'
 import { canStartDemoProject, recordDemoProjectStart, triggerProjectLockedError } from '@/lib/demo-limits'
 import { CatalogProjectSummary, fetchCatalogProjects } from '@/lib/api'
 import { isDemoUser } from '@/lib/auth'
-import { motion } from 'framer-motion'
+import { cn } from '@/lib/utils'
 
 interface ProjectsPageProps {
   onSelectProject: (projectId: string) => void
+  /** When true (default for locked nav), show unavailable chrome instead of launching projects. */
+  locked?: boolean
 }
 
-export function ProjectsPage({ onSelectProject }: ProjectsPageProps) {
+export function ProjectsPage({ onSelectProject, locked = true }: ProjectsPageProps) {
   const [projects, setProjects] = useState<CatalogProjectSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -30,124 +44,138 @@ export function ProjectsPage({ onSelectProject }: ProjectsPageProps) {
   }, [])
 
   useEffect(() => {
-    loadProjects()
-  }, [loadProjects])
+    if (!locked) loadProjects()
+    else setLoading(false)
+  }, [loadProjects, locked])
+
+  if (locked) {
+    return (
+      <div className={cn(CQ_PAGE_BG, CQ_PAGE_PAD)}>
+        <div className={cn(CQ_PAGE_CONTAINER, 'flex flex-col', CQ_STACK_GAP)}>
+          <header>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className={CQ_PAGE_TITLE}>Projects</h1>
+              <span className={cn(CQ_CHIP, 'bg-zinc-100 text-zinc-700')}>
+                <Lock className="mr-1 inline h-3 w-3" aria-hidden />
+                Locked
+              </span>
+            </div>
+            <p className={cn(CQ_BODY, 'mt-1 max-w-2xl')}>
+              Guided projects are not open in student navigation yet. Use Career Map and Practice
+              Studio while this surface stays locked.
+            </p>
+          </header>
+          <CQCard className="flex flex-col items-start gap-2">
+            <p className="text-[14px] font-semibold text-[#111827]">Coming soon for your cohort</p>
+            <p className={CQ_META}>
+              Deep links to Projects land on this locked state until product unlocks the catalog.
+            </p>
+          </CQCard>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Ambient Glow */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[30%] bg-purple-500/10 rounded-full blur-[100px] pointer-events-none" />
-
-      <div className="max-w-5xl mx-auto px-6 py-14 relative z-10">
-        <div className="mb-10 space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Projects</h1>
-          <p className="text-muted-foreground max-w-xl">
-            Pick a project to start learning. Each one teaches important coding concepts through hands-on building.
+    <div className={cn(CQ_PAGE_BG, CQ_PAGE_PAD)}>
+      <div className={cn(CQ_PAGE_CONTAINER, 'flex flex-col', CQ_STACK_GAP)}>
+        <header>
+          <h1 className={CQ_PAGE_TITLE}>Projects</h1>
+          <p className={cn(CQ_BODY, 'mt-1 max-w-2xl')}>
+            Pick a project to start learning. Each one teaches coding concepts through hands-on
+            building.
           </p>
-        </div>
+        </header>
 
         {loading ? (
-          <div className="grid md:grid-cols-2 gap-5">
+          <div className="grid gap-3 md:grid-cols-2">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="rounded-xl border border-border/50 bg-card/50 h-52 animate-pulse" />
+              <div key={i} className="h-40 animate-pulse rounded-lg border border-[#E5E7EB] bg-white" />
             ))}
           </div>
         ) : loadError ? (
-          <div className="text-center py-20 space-y-4 rounded-xl border border-destructive/20 bg-destructive/5 px-6">
-            <p className="text-muted-foreground">Could not load projects. Check that the API is running and try again.</p>
+          <CQCard className="flex flex-col items-start gap-2 border-rose-200 bg-rose-50/40">
+            <p className="text-[14px] font-semibold text-[#111827]">Could not load projects</p>
+            <p className={CQ_META}>Check that the API is running and try again.</p>
             <button
               type="button"
               onClick={loadProjects}
-              className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="mt-1 inline-flex items-center justify-center rounded-lg bg-[#2563EB] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[#1D4ED8]"
             >
               Retry
             </button>
-          </div>
+          </CQCard>
         ) : projects.length === 0 ? (
-          <div className="text-center py-20 text-muted-foreground">
-            No projects in the catalog yet. Seed the backend or check back soon.
-          </div>
+          <CQCard>
+            <p className={CQ_META}>No projects in the catalog yet. Seed the backend or check back soon.</p>
+          </CQCard>
         ) : (
-          <div className="grid md:grid-cols-2 gap-5">
-            {projects.map((project, idx) => {
+          <ul className="grid gap-3 md:grid-cols-2">
+            {projects.map((project) => {
               const unlocked = !demoMode || canStartDemoProject(project.id)
-
               return (
-                <motion.div
-                  key={project.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.1 }}
-                  whileHover={unlocked ? { y: -5, scale: 1.02, boxShadow: "0px 10px 30px rgba(99, 102, 241, 0.15)" } : {}}
-                  className={`relative group rounded-xl border bg-card/50 backdrop-blur-sm p-6 flex flex-col gap-4 transition-all duration-300 ${
-                    unlocked ? 'border-border/50 hover:border-indigo-500/50' : 'border-border/30 opacity-70'
-                  }`}
-                >
-                  {!unlocked && (
-                    <span className="absolute top-4 right-4 text-muted-foreground">
-                      <Lock size={16} />
-                    </span>
-                  )}
-
-                  <div className="space-y-1 flex-1">
-                    <h3 className="text-base font-semibold text-card-foreground">{project.title}</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      {project.description || project.shortDescription}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground bg-muted/50 px-2.5 py-1 rounded-full border border-border/50">
-                      <BarChart2 size={11} />
-                      {project.difficulty}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground bg-muted/50 px-2.5 py-1 rounded-full border border-border/50">
-                      <Clock size={11} />
-                      {project.estimatedTime}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full border border-indigo-500/20">
-                      {project.stepCount} Steps
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    className={`w-full flex items-center justify-center gap-2 font-semibold text-sm py-2.5 px-4 rounded-lg transition-all duration-150 ${
-                      unlocked
-                        ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40'
-                        : 'bg-muted text-muted-foreground cursor-not-allowed'
-                    }`}
-                    onClick={() => {
-                      if (!unlocked) {
-                        triggerProjectLockedError()
-                        return
-                      }
-                      if (demoMode) {
-                        recordDemoProjectStart(project.id)
-                      }
-                      onSelectProject(project.id)
-                    }}
-                  >
-                    {unlocked ? (
-                      <>
-                        Start Project
-                        <ArrowRight size={14} strokeWidth={2.5} />
-                      </>
-                    ) : (
-                      <>
-                        <Lock size={13} />
-                        Locked
-                      </>
-                    )}
-                  </button>
-                </motion.div>
+                <li key={project.id}>
+                  <CQCard className={cn('relative flex h-full flex-col gap-3', !unlocked && 'opacity-70')}>
+                    {!unlocked ? (
+                      <span className="absolute right-4 top-4 text-[#6B7280]">
+                        <Lock size={16} />
+                      </span>
+                    ) : null}
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <h3 className="text-[15px] font-semibold text-[#111827]">{project.title}</h3>
+                      <p className={cn(CQ_META, 'line-clamp-3')}>
+                        {project.description || project.shortDescription}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <span className={cn(CQ_CHIP, 'bg-zinc-100 text-zinc-700')}>
+                        <BarChart2 size={11} className="mr-1 inline" />
+                        {project.difficulty}
+                      </span>
+                      <span className={cn(CQ_CHIP, 'bg-zinc-100 text-zinc-700')}>
+                        <Clock size={11} className="mr-1 inline" />
+                        {project.estimatedTime}
+                      </span>
+                      <span className={cn(CQ_CHIP, 'bg-sky-50 text-sky-800')}>
+                        {project.stepCount} steps
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={cn(
+                        'inline-flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-semibold',
+                        unlocked
+                          ? 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
+                          : 'cursor-not-allowed bg-zinc-100 text-zinc-500',
+                      )}
+                      onClick={() => {
+                        if (!unlocked) {
+                          triggerProjectLockedError()
+                          return
+                        }
+                        if (demoMode) recordDemoProjectStart(project.id)
+                        onSelectProject(project.id)
+                      }}
+                    >
+                      {unlocked ? (
+                        <>
+                          Start project
+                          <ArrowRight size={14} strokeWidth={2.5} />
+                        </>
+                      ) : (
+                        <>
+                          <Lock size={13} />
+                          Locked
+                        </>
+                      )}
+                    </button>
+                  </CQCard>
+                </li>
               )
             })}
-          </div>
+          </ul>
         )}
       </div>
     </div>
   )
 }
-

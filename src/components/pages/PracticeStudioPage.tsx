@@ -98,27 +98,27 @@ export function PracticeStudioPage({ onNavigate }: PracticeStudioPageProps) {
         <header>
           <h1 className={CQ_PAGE_TITLE}>Practice Studio</h1>
           <p className={cn(CQ_BODY, 'mt-1 max-w-2xl')}>
-            Drill modules for your path. Graded quizzes and HackerRank code submits live under
-            Assignments.
+            Drill modules for your path. Graded quizzes live under Practice → Assessments.
+            Assignments may deep-link you here for practice work.
           </p>
         </header>
 
         <CQCard className="!py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className={CQ_LABEL}>Path ↔ practice</p>
+              <p className={CQ_LABEL}>Workspace</p>
               <p className="mt-0.5 text-[13px] font-semibold text-[#111827]">
-                Career Map sets the week · Assignments schedule work · Studio is where you drill
+                Pick a module · progress on this device · engines run in a full-height workspace
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={() => onNavigate('assignments')}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-2.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#1D4ED8]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#4B5563] hover:bg-zinc-50"
               >
                 <ListChecks className="h-3.5 w-3.5" aria-hidden />
-                Open Assignments
+                Assignments
               </button>
               <button
                 type="button"
