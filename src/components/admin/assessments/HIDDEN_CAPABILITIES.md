@@ -1,13 +1,9 @@
 # Assessments — hidden capabilities
 
-## Import preview / commit split — NOT AVAILABLE
-
-Quiz bank upload is **direct-only**: `POST /api/v1/admin/quiz-bank/import` inserts valid rows immediately. There is no preview/dry-run API. The UI must not fake a preview step.
-
-## Batch / group assignment — HIDDEN
-
-No admin API assigns quizzes to batches, groups, or students. Student catalog attempt routes exist for learners who open a quiz by slug; faculty cannot assign packs from Admin.
-
 ## Results / scores dashboard — HIDDEN
 
-No admin results list or cohort scoring API. Do not show dummy scores or fabricated completion rates.
+No admin results list or cohort scoring API under `/api/v1/admin/assessments/*`. Do not show dummy scores or fabricated completion rates. The Results tab is intentionally omitted until a real API ships.
+
+## Legacy direct quiz-bank import — DEPRECATED in this UI
+
+Faculty Assessments Upload uses `GET/POST /api/v1/admin/assessments/upload/{template,preview,commit}` only. Do not call `POST /api/v1/admin/quiz-bank/import` from this workspace. Commit must never bypass preview.
