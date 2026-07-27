@@ -107,15 +107,21 @@ class PieSliceResponse(BaseModel):
 
 class BatchListResponse(BaseModel):
     id: int
+    batch_code: str
     name: str
     track: str
     days: str
     time_ist: str
     mode: str
     mentor_name: str | None
+    mentor_email: str | None = None
     start_date: str
+    end_date: str | None = None
     seats_total: int
     seats_filled: int
+    enrollment_count: int = 0
+    is_active: bool = True
+    cohort_name: str | None = None
 
 
 class ClassStudentDetailResponse(BaseModel):
@@ -270,7 +276,11 @@ class BatchCreateRequest(BaseModel):
     time_ist: str = Field(..., min_length=2, max_length=80)
     mode: str = Field(default="online", pattern="^(online|hybrid)$")
     start_date: str = Field(..., min_length=10, max_length=10)
+    end_date: str | None = Field(default=None, min_length=10, max_length=10)
     seats_total: int = Field(default=30, ge=1, le=500)
+    batch_code: str | None = Field(default=None, min_length=2, max_length=64)
+    cohort_name: str | None = Field(default=None, max_length=120)
+    mentor_email: str | None = Field(default=None, max_length=255)
 
 
 class BatchUpdateRequest(BaseModel):
@@ -280,7 +290,11 @@ class BatchUpdateRequest(BaseModel):
     time_ist: str | None = Field(default=None, min_length=2, max_length=80)
     mode: str | None = Field(default=None, pattern="^(online|hybrid)$")
     start_date: str | None = Field(default=None, min_length=10, max_length=10)
+    end_date: str | None = Field(default=None, min_length=10, max_length=10)
     seats_total: int | None = Field(default=None, ge=1, le=500)
+    cohort_name: str | None = Field(default=None, max_length=120)
+    is_active: bool | None = None
+    mentor_email: str | None = Field(default=None, max_length=255)
 
 
 # ---------------------------------------------------------------------------

@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import JSONResponse, Response
 
-from app.api.deps import require_admin
+from app.api.deps import require_admin, require_super_admin
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.schema_ensure import ensure_admin_api_schema
@@ -52,6 +52,21 @@ from app.schemas.admin import (
     RoleInsightItem,
     RoleSplitInsightsResponse,
 )
+from app.schemas.faculty_batch_roster import (
+    BatchDeleteImpactResponse,
+    FacultyImportCommitResponse,
+    FacultyImportPreviewResponse,
+)
+from app.services.faculty_batch_import import (
+    batch_delete_impact,
+    build_batch_template_csv,
+    commit_batch_import,
+    ensure_batch_code,
+    export_batches_csv,
+    preview_batch_import,
+    sync_seats_filled,
+)
+from app.services.faculty_student_import import commit_student_import, preview_student_import
 
 
 def _admin_schema_guard() -> None:
@@ -81,19 +96,42 @@ def _log_admin_action(
     )
 
 
-def _to_batch_response(batch: LearningBatch) -> BatchListResponse:
+def _to_batch_response(batch: LearningBatch, enrollment_count: int | None = None) -> BatchListResponse:
     return BatchListResponse(
         id=batch.id,
+        batch_code=batch.batch_code,
         name=batch.name,
         track=batch.track,
         days=batch.days,
         time_ist=batch.time_ist,
         mode=batch.mode.value,
         mentor_name=batch.mentor.full_name if batch.mentor else None,
+        mentor_email=batch.mentor.email if batch.mentor else None,
         start_date=batch.start_date.isoformat(),
+        end_date=batch.end_date.isoformat() if batch.end_date else None,
         seats_total=batch.seats_total,
         seats_filled=batch.seats_filled,
+        enrollment_count=enrollment_count if enrollment_count is not None else batch.seats_filled,
+        is_active=batch.is_active,
+        cohort_name=batch.cohort_name,
     )
+
+
+def _resolve_mentor_user_id(db: Session, mentor_email: str | None, default_user_id: int) -> int:
+    if not mentor_email:
+        return default_user_id
+    mentor = (
+        db.query(User)
+        .filter(
+            func.lower(User.email) == mentor_email.strip().lower(),
+            User.role.in_((UserRole.ADMIN, UserRole.SUPER_ADMIN)),
+            User.is_active.is_(True),
+        )
+        .first()
+    )
+    if mentor is None:
+        raise HTTPException(status_code=400, detail=f"mentor_email not found or not an active admin: {mentor_email}")
+    return mentor.id
 
 
 def _ensure_learning_ops_demo_data(db: Session, admin_user: User) -> None:
@@ -116,6 +154,7 @@ def _seed_learning_ops_demo_data(db: Session, admin_user: User, student_users: l
     today = date.today()
     batches = [
         LearningBatch(
+            batch_code="cohort-a-weekday-evening",
             name="Cohort A - Weekday Evening",
             track="Full Stack + DSA",
             days="Mon-Wed-Fri",
@@ -125,8 +164,10 @@ def _seed_learning_ops_demo_data(db: Session, admin_user: User, student_users: l
             start_date=today + timedelta(days=5),
             seats_total=40,
             seats_filled=min(34, len(student_users)),
+            is_active=True,
         ),
         LearningBatch(
+            batch_code="cohort-b-weekend-morning",
             name="Cohort B - Weekend Morning",
             track="Data Science + SQL",
             days="Sat-Sun",
@@ -136,6 +177,7 @@ def _seed_learning_ops_demo_data(db: Session, admin_user: User, student_users: l
             start_date=today + timedelta(days=10),
             seats_total=35,
             seats_filled=min(27, len(student_users)),
+            is_active=True,
         ),
     ]
     db.add_all(batches)
@@ -431,7 +473,146 @@ def list_batches(
 ):
     _ensure_learning_ops_demo_data(db, admin_user)
     batches = db.query(LearningBatch).order_by(LearningBatch.start_date.asc(), LearningBatch.id.asc()).all()
-    return [_to_batch_response(batch) for batch in batches]
+    out: list[BatchListResponse] = []
+    for batch in batches:
+        enrollment_count = (
+            db.query(func.count(BatchEnrollment.id)).filter(BatchEnrollment.batch_id == batch.id).scalar() or 0
+        )
+        out.append(_to_batch_response(batch, enrollment_count=int(enrollment_count)))
+    return out
+
+
+@router.get("/batches/template")
+def download_batch_template(_: User = Depends(require_admin)):
+    content = build_batch_template_csv()
+    return Response(
+        content=content,
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=batch_catalog_template.csv"},
+    )
+
+
+@router.get("/batches/export")
+def export_batches_endpoint(
+    db: Session = Depends(get_db),
+    _: User = Depends(require_admin),
+):
+    content = export_batches_csv(db)
+    return Response(
+        content=content,
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=batch_catalog_export.csv"},
+    )
+
+
+@router.post("/batches/import/preview", response_model=FacultyImportPreviewResponse)
+async def batch_import_preview(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    admin_user: User = Depends(require_admin),
+):
+    raw = await file.read()
+    filename = file.filename or "batch_catalog.csv"
+    try:
+        return preview_batch_import(
+            db,
+            raw=raw,
+            filename=filename,
+            uploaded_by_user_id=admin_user.id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/batches/import/commit", response_model=FacultyImportCommitResponse)
+async def batch_import_commit(
+    file: UploadFile = File(...),
+    preview_token: str = Form(...),
+    db: Session = Depends(get_db),
+    admin_user: User = Depends(require_admin),
+):
+    raw = await file.read()
+    filename = file.filename or "batch_catalog.csv"
+    try:
+        result = commit_batch_import(
+            db,
+            raw=raw,
+            filename=filename,
+            preview_token=preview_token,
+            uploaded_by=admin_user,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    _log_admin_action(
+        db,
+        admin_user.id,
+        "batch_import_commit",
+        details=f"job={result.import_job_id} inserted={result.inserted} updated={result.updated}",
+    )
+    db.commit()
+    return result
+
+
+@router.post("/students/import/preview", response_model=FacultyImportPreviewResponse)
+async def student_import_preview(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    admin_user: User = Depends(require_admin),
+):
+    raw = await file.read()
+    filename = file.filename or "student_batch.csv"
+    try:
+        return preview_student_import(
+            db,
+            raw=raw,
+            filename=filename,
+            uploaded_by_user_id=admin_user.id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/students/import/commit", response_model=FacultyImportCommitResponse)
+async def student_import_commit(
+    file: UploadFile = File(...),
+    preview_token: str = Form(...),
+    db: Session = Depends(get_db),
+    admin_user: User = Depends(require_super_admin),
+):
+    raw = await file.read()
+    filename = file.filename or "student_batch.csv"
+    try:
+        result = commit_student_import(
+            db,
+            raw=raw,
+            filename=filename,
+            preview_token=preview_token,
+            uploaded_by=admin_user,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    _log_admin_action(
+        db,
+        admin_user.id,
+        "student_import_commit",
+        details=f"job={result.import_job_id} inserted={result.inserted} updated={result.updated}",
+    )
+    db.commit()
+    return result
+
+
+@router.get("/batches/{batch_id}/delete-impact", response_model=BatchDeleteImpactResponse)
+def get_batch_delete_impact(
+    batch_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_admin),
+):
+    batch = db.query(LearningBatch).filter(LearningBatch.id == batch_id).first()
+    if not batch:
+        raise HTTPException(status_code=404, detail="Batch not found")
+    return batch_delete_impact(db, batch)
 
 
 @router.get("/batches/{batch_id}/insights", response_model=ClassInsightsResponse)
@@ -689,23 +870,42 @@ def create_batch(
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid start_date (use YYYY-MM-DD)")
 
+    end: date | None = None
+    if payload.end_date:
+        try:
+            end = date.fromisoformat(payload.end_date)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid end_date (use YYYY-MM-DD)")
+        if end < start:
+            raise HTTPException(status_code=400, detail="end_date must be >= start_date")
+
+    try:
+        batch_code = ensure_batch_code(db, payload.name, payload.batch_code)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    mentor_user_id = _resolve_mentor_user_id(db, payload.mentor_email, admin_user.id)
     batch = LearningBatch(
+        batch_code=batch_code,
         name=payload.name,
         track=payload.track,
         days=payload.days,
         time_ist=payload.time_ist,
         mode=BatchMode(payload.mode),
-        mentor_user_id=admin_user.id,
+        mentor_user_id=mentor_user_id,
         start_date=start,
+        end_date=end,
         seats_total=payload.seats_total,
         seats_filled=0,
+        is_active=True,
+        cohort_name=payload.cohort_name,
     )
     db.add(batch)
     db.flush()
-    _log_admin_action(db, admin_user.id, "batch_created", details=f"Created batch {batch.name}")
+    _log_admin_action(db, admin_user.id, "batch_created", details=f"Created batch {batch.batch_code}")
     db.commit()
     db.refresh(batch)
-    return _to_batch_response(batch)
+    return _to_batch_response(batch, enrollment_count=0)
 
 
 @router.patch("/batches/{batch_id}", response_model=BatchListResponse)
@@ -722,6 +922,11 @@ def update_batch(
     updates = payload.model_dump(exclude_unset=True)
     changed: list[str] = []
 
+    if "mentor_email" in updates:
+        mentor_email = updates.pop("mentor_email")
+        batch.mentor_user_id = _resolve_mentor_user_id(db, mentor_email, admin_user.id)
+        changed.append("mentor_email")
+
     if "mode" in updates and updates["mode"] is not None:
         batch.mode = BatchMode(updates.pop("mode"))
         changed.append("mode")
@@ -733,16 +938,53 @@ def update_batch(
         except ValueError:
             raise HTTPException(status_code=400, detail="Invalid start_date (use YYYY-MM-DD)")
 
+    if "end_date" in updates:
+        end_raw = updates.pop("end_date")
+        if end_raw is None or end_raw == "":
+            batch.end_date = None
+        else:
+            try:
+                batch.end_date = date.fromisoformat(end_raw)
+            except ValueError:
+                raise HTTPException(status_code=400, detail="Invalid end_date (use YYYY-MM-DD)")
+        changed.append("end_date")
+
+    if "seats_total" in updates and updates["seats_total"] is not None:
+        seats_total = updates.pop("seats_total")
+        active_count = (
+            db.query(func.count(BatchEnrollment.id))
+            .filter(
+                BatchEnrollment.batch_id == batch.id,
+                BatchEnrollment.status.in_(("active", "invited")),
+            )
+            .scalar()
+            or 0
+        )
+        if seats_total < int(active_count):
+            raise HTTPException(
+                status_code=400,
+                detail="seats_total cannot be below active enrollment count",
+            )
+        batch.seats_total = seats_total
+        changed.append("seats_total")
+
     for field, value in updates.items():
-        if value is not None:
+        if value is not None or field in {"cohort_name", "is_active"}:
             setattr(batch, field, value)
             changed.append(field)
 
+    if batch.end_date and batch.start_date and batch.end_date < batch.start_date:
+        raise HTTPException(status_code=400, detail="end_date must be >= start_date")
+
+    sync_seats_filled(db, batch)
     db.add(batch)
-    _log_admin_action(db, admin_user.id, "batch_updated", details=f"Updated batch {batch.name}: {', '.join(changed)}")
+    _log_admin_action(db, admin_user.id, "batch_updated", details=f"Updated batch {batch.batch_code}: {', '.join(changed)}")
     db.commit()
     db.refresh(batch)
-    return _to_batch_response(batch)
+    enrollment_count = (
+        db.query(func.count(BatchEnrollment.id)).filter(BatchEnrollment.batch_id == batch.id).scalar() or 0
+    )
+    return _to_batch_response(batch, enrollment_count=int(enrollment_count))
 
 
 @router.delete("/batches/{batch_id}")
@@ -755,11 +997,44 @@ def delete_batch(
     if not batch:
         raise HTTPException(status_code=404, detail="Batch not found")
 
-    name = batch.name
+    impact = batch_delete_impact(db, batch)
+    if not impact.delete_allowed:
+        # Contract: gate hard DELETE → archive when history exists
+        if not batch.is_active:
+            return {
+                "detail": f"Batch '{batch.batch_code}' already archived",
+                "batch_code": batch.batch_code,
+                "action": "archive",
+                "delete_allowed": False,
+                "blocking_reasons": impact.blocking_reasons,
+            }
+        batch.is_active = False
+        _log_admin_action(
+            db,
+            admin_user.id,
+            "batch_archived",
+            details=f"Archived batch {batch.batch_code} (hard delete blocked)",
+        )
+        db.commit()
+        return {
+            "detail": f"Batch '{batch.batch_code}' archived (hard delete blocked)",
+            "batch_code": batch.batch_code,
+            "action": "archive",
+            "delete_allowed": False,
+            "blocking_reasons": impact.blocking_reasons,
+            "recommended_action": "archive",
+        }
+
+    code = batch.batch_code
     db.delete(batch)
-    _log_admin_action(db, admin_user.id, "batch_deleted", details=f"Deleted batch {name}")
+    _log_admin_action(db, admin_user.id, "batch_deleted", details=f"Deleted batch {code}")
     db.commit()
-    return {"detail": f"Batch '{name}' deleted"}
+    return {
+        "detail": f"Batch '{code}' deleted",
+        "batch_code": code,
+        "action": "delete",
+        "delete_allowed": True,
+    }
 
 
 # ---------------------------------------------------------------------------

@@ -838,6 +838,7 @@ def _apply_student_dashboard_kpi_seed(db: Session, user: User) -> None:
     batch = db.query(LearningBatch).filter(LearningBatch.name == batch_name).first()
     if not batch:
         batch = LearningBatch(
+            batch_code="demo-spring-cohort",
             name=batch_name,
             track="Full Stack",
             days="Mon–Fri",
@@ -846,6 +847,7 @@ def _apply_student_dashboard_kpi_seed(db: Session, user: User) -> None:
             start_date=date.today(),
             seats_total=40,
             seats_filled=1,
+            is_active=True,
         )
         db.add(batch)
         db.flush()
