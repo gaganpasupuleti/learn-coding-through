@@ -80,6 +80,7 @@ export const DUMMY_UPCOMING_SESSIONS: UpcomingSession[] = [
     start_time: '10:00:00',
     end_time: '13:00:00',
     status: 'scheduled',
+    meeting_url: 'https://zoom.us/j/00000000000',
   },
   {
     id: 9002,
@@ -90,6 +91,7 @@ export const DUMMY_UPCOMING_SESSIONS: UpcomingSession[] = [
     start_time: '10:00:00',
     end_time: '13:00:00',
     status: 'scheduled',
+    meeting_url: 'https://zoom.us/j/00000000000',
   },
   {
     id: 9003,
@@ -100,6 +102,7 @@ export const DUMMY_UPCOMING_SESSIONS: UpcomingSession[] = [
     start_time: '10:00:00',
     end_time: '13:00:00',
     status: 'scheduled',
+    meeting_url: null,
   },
 ]
 

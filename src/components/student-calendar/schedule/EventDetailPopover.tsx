@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { X } from 'lucide-react'
+import { Video, X } from 'lucide-react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 
@@ -22,9 +22,10 @@ interface EventDetailPopoverProps {
   event: ScheduleEvent
   anchorRect: DOMRect | null
   onClose: () => void
+  onNavigate?: (page: NonNullable<ScheduleEvent['navPage']>) => void
 }
 
-export function EventDetailPopover({ event, anchorRect, onClose }: EventDetailPopoverProps) {
+export function EventDetailPopover({ event, anchorRect, onClose, onNavigate }: EventDetailPopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const track = SCHEDULE_TRACKS.find((item) => item.id === event.trackId)
   const dateLabel = parseIsoDate(event.date).toLocaleDateString('en-US', {
@@ -145,6 +146,37 @@ export function EventDetailPopover({ event, anchorRect, onClose }: EventDetailPo
             </ul>
           </div>
         ) : null}
+
+        <div className="mt-3 flex flex-col gap-1.5 border-t border-[#E5E7EB] pt-2.5">
+          {event.meetingUrl ? (
+            <button
+              type="button"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-2 text-[13px] font-semibold text-white hover:bg-[#1D4ED8]"
+              onClick={() => {
+                window.open(event.meetingUrl!, '_blank', 'noopener,noreferrer')
+              }}
+            >
+              <Video className="h-3.5 w-3.5" aria-hidden />
+              Join meeting
+            </button>
+          ) : null}
+          {event.navPage && onNavigate ? (
+            <button
+              type="button"
+              className="inline-flex items-center justify-center rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] hover:bg-[#F9FAFB]"
+              onClick={() => {
+                onNavigate(event.navPage!)
+                onClose()
+              }}
+            >
+              {event.category === 'class'
+                ? 'Open Live Classes'
+                : event.category === 'quiz'
+                  ? 'Open Assignments'
+                  : 'Open Practice Studio'}
+            </button>
+          ) : null}
+        </div>
       </div>
     </>
   )

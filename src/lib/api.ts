@@ -819,6 +819,75 @@ export async function deleteAdminBatch(token: string, batchId: number): Promise<
   await parseOrThrow(response)
 }
 
+// ── Class session scheduler ────────────────────────────────────────────────────
+
+export interface AdminClassSession {
+  id: number
+  batch_id: number
+  title: string
+  topic: string | null
+  session_date: string
+  start_time: string
+  end_time: string
+  status: string
+  meeting_url?: string | null
+}
+
+export interface AdminClassSessionCreatePayload {
+  title: string
+  topic?: string | null
+  session_date: string
+  start_time: string
+  end_time: string
+  meeting_url?: string | null
+}
+
+export interface AdminClassSessionUpdatePayload {
+  title?: string
+  topic?: string | null
+  session_date?: string
+  start_time?: string
+  end_time?: string
+  status?: string
+  meeting_url?: string | null
+}
+
+export async function listBatchSessions(token: string, batchId: number): Promise<AdminClassSession[]> {
+  const response = await fetchWithAuthApiFallback(`/api/v1/admin/batches/${batchId}/sessions`, token)
+  return parseOrThrow(response) as Promise<AdminClassSession[]>
+}
+
+export async function createBatchSession(
+  token: string,
+  batchId: number,
+  payload: AdminClassSessionCreatePayload,
+): Promise<AdminClassSession> {
+  const response = await fetchWithAuthApiFallback(`/api/v1/admin/batches/${batchId}/sessions`, token, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  return parseOrThrow(response) as Promise<AdminClassSession>
+}
+
+export async function updateBatchSession(
+  token: string,
+  sessionId: number,
+  payload: AdminClassSessionUpdatePayload,
+): Promise<AdminClassSession> {
+  const response = await fetchWithAuthApiFallback(`/api/v1/admin/sessions/${sessionId}`, token, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  })
+  return parseOrThrow(response) as Promise<AdminClassSession>
+}
+
+export async function deleteBatchSession(token: string, sessionId: number): Promise<void> {
+  const response = await fetchWithAuthApiFallback(`/api/v1/admin/sessions/${sessionId}`, token, {
+    method: 'DELETE',
+  })
+  await parseOrThrow(response)
+}
+
 // ── Student delete ─────────────────────────────────────────────────────────────
 
 export async function deleteAdminStudent(token: string, studentId: number): Promise<void> {
@@ -1268,6 +1337,7 @@ export interface UpcomingSession {
   start_time: string
   end_time: string
   status: string
+  meeting_url?: string | null
 }
 
 export interface DeadlineQuizItem {
@@ -1320,6 +1390,7 @@ export interface CalendarEvent {
   all_day: boolean
   description: string | null
   duration_minutes: number
+  meeting_url?: string | null
 }
 
 export interface CalendarEventsResponse {

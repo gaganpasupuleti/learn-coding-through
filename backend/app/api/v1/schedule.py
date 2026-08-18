@@ -73,6 +73,7 @@ def upcoming_sessions(
             start_time=s.start_time,
             end_time=s.end_time,
             status=s.status.value,
+            meeting_url=s.meeting_url,
         )
         for s in rows
     ]

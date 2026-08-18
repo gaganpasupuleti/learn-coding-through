@@ -82,6 +82,7 @@ def _class_events(
             all_day=False,
             description=s.topic,
             duration_minutes=_duration_minutes(s.start_time, s.end_time),
+            meeting_url=s.meeting_url,
         )
         for s in rows
     ]

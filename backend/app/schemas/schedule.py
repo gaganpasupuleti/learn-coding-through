@@ -2,8 +2,21 @@ from __future__ import annotations
 
 from datetime import date, time
 from typing import Literal
+from urllib.parse import urlparse
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+
+def _validate_meeting_url(value: str | None) -> str | None:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    parsed = urlparse(cleaned)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError("meeting_url must be an http(s) URL")
+    return cleaned
 
 
 class UpcomingSessionResponse(BaseModel):
@@ -15,6 +28,7 @@ class UpcomingSessionResponse(BaseModel):
     start_time: time
     end_time: time
     status: str
+    meeting_url: str | None = None
 
     class Config:
         from_attributes = True
@@ -59,6 +73,7 @@ class CalendarEventResponse(BaseModel):
     all_day: bool = False
     description: str | None = None
     duration_minutes: int = 60
+    meeting_url: str | None = None
 
 
 class CalendarEventsResponse(BaseModel):
@@ -73,6 +88,12 @@ class ClassSessionCreate(BaseModel):
     session_date: date
     start_time: time
     end_time: time
+    meeting_url: str | None = None
+
+    @field_validator("meeting_url")
+    @classmethod
+    def validate_meeting_url(cls, value: str | None) -> str | None:
+        return _validate_meeting_url(value)
 
 
 class ClassSessionUpdate(BaseModel):
@@ -82,6 +103,12 @@ class ClassSessionUpdate(BaseModel):
     start_time: time | None = None
     end_time: time | None = None
     status: str | None = None
+    meeting_url: str | None = None
+
+    @field_validator("meeting_url")
+    @classmethod
+    def validate_meeting_url(cls, value: str | None) -> str | None:
+        return _validate_meeting_url(value)
 
 
 class ClassSessionResponse(BaseModel):
@@ -93,6 +120,7 @@ class ClassSessionResponse(BaseModel):
     start_time: time
     end_time: time
     status: str
+    meeting_url: str | None = None
 
     class Config:
         from_attributes = True

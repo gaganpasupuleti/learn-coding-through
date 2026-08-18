@@ -807,6 +807,7 @@ def create_session(
         session_date=payload.session_date,
         start_time=payload.start_time,
         end_time=payload.end_time,
+        meeting_url=payload.meeting_url,
         status=ClassSessionStatus.SCHEDULED,
         created_by_user_id=admin_user.id,
     )
@@ -840,15 +841,15 @@ def update_session(
     session = db.query(ClassSession).filter(ClassSession.id == session_id).first()
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
-    for field in ("title", "topic", "session_date", "start_time", "end_time"):
-        val = getattr(payload, field, None)
-        if val is not None:
-            setattr(session, field, val)
-    if payload.status is not None:
+    updates = payload.model_dump(exclude_unset=True)
+    status_val = updates.pop("status", None)
+    for field, val in updates.items():
+        setattr(session, field, val)
+    if status_val is not None:
         try:
-            session.status = ClassSessionStatus(payload.status)
+            session.status = ClassSessionStatus(status_val)
         except ValueError:
-            raise HTTPException(status_code=422, detail=f"Invalid status: {payload.status}")
+            raise HTTPException(status_code=422, detail=f"Invalid status: {status_val}")
     db.commit()
     db.refresh(session)
     return session

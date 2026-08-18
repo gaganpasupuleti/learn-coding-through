@@ -399,6 +399,7 @@ class ClassSession(Base):
     session_date: Mapped[date] = mapped_column(Date, nullable=False)
     start_time: Mapped[time] = mapped_column(Time, nullable=False)
     end_time: Mapped[time] = mapped_column(Time, nullable=False)
+    meeting_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     status: Mapped[ClassSessionStatus] = mapped_column(
         SqlEnum(ClassSessionStatus), default=ClassSessionStatus.SCHEDULED, nullable=False
     )

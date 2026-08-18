@@ -43,6 +43,12 @@ def ensure_schedule_schema() -> None:
         inspector = inspect(engine)
         dialect = engine.dialect.name
         with engine.begin() as conn:
+            if inspector.has_table("class_sessions"):
+                session_cols = {c["name"] for c in inspector.get_columns("class_sessions")}
+                if "meeting_url" not in session_cols:
+                    conn.execute(
+                        text("ALTER TABLE class_sessions ADD COLUMN meeting_url VARCHAR(1000)")
+                    )
             if inspector.has_table("stages"):
                 stage_cols = {c["name"] for c in inspector.get_columns("stages")}
                 if "due_date" not in stage_cols:

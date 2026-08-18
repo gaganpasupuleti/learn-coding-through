@@ -27,6 +27,15 @@ export interface ScheduleEvent {
   trackId: ScheduleTrackId
   subtitle?: string
   teammates?: ScheduleTeammate[]
+  meetingUrl?: string | null
+  /** Student shell page for “Open” from the event popover. */
+  navPage?:
+    | 'live-classes'
+    | 'assignments'
+    | 'practice-studio'
+    | 'practice-code'
+    | 'practice-sql'
+    | 'practice-typing'
 }
 
 export interface ScheduleFilters {
